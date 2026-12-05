@@ -1,0 +1,838 @@
+[
+  {
+    "slug": "vitamin-d3-5000iu-bone-immunity-supplements",
+    "sku": "EM-VIT-D3-5000IU"
+  },
+  {
+    "slug": "tongkat-ali-with-tribulus-shilajit",
+    "sku": "EM-TKA-90C"
+  },
+  {
+    "slug": "ultimate-testrovital",
+    "sku": "EAR-TESTROVITAL-040"
+  },
+  {
+    "slug": "sustain-8-hr-caffeine-matrix-250-mg",
+    "sku": "EM-CAF-100-90C"
+  },
+  {
+    "slug": "nitroforce-elite-nitric-oxide-booster",
+    "sku": "EM-NFE-60SV"
+  },
+  {
+    "slug": "3x-pump-nitrocore",
+    "sku": "EM-NC3X-60SV"
+  },
+  {
+    "slug": "neurocharge-synergy-brain-energy-focus",
+    "sku": "EAR-NEUROCHARGE-036"
+  },
+  {
+    "slug": "mindsharp-alpha-gpc-huperzine-a-brain-focus-supplement",
+    "sku": "EAR-MINDSHARP-035"
+  },
+  {
+    "slug": "max-strength-milk-thistle-capsules",
+    "sku": "EAR-MILKTHISTLE-034"
+  },
+  {
+    "slug": "livercare-elite-glutathione",
+    "sku": "EM-LIV-90C"
+  },
+  {
+    "slug": "leanguard-creatine-hcl-hmb-900mg",
+    "sku": "EM-LG-90C"
+  },
+  {
+    "slug": "extra-strenght-l-tyrosine-750mg",
+    "sku": "EM-LTYR-750-90C"
+  },
+  {
+    "slug": "vitamin-k2-200mcg-mk-7",
+    "sku": "EM-VIT-K2-90C"
+  },
+  {
+    "slug": "hmb-1000mg-ca-beta-hydroxy-beta-methylbutyrate",
+    "sku": "EM-HMB-90C"
+  },
+  {
+    "slug": "double-strength-glutathione-reduced-1000mg",
+    "sku": "EM-GLUTA-1000-90C"
+  },
+  {
+    "slug": "korean-panax-ginseng-1200mg",
+    "sku": "EM-GINS-90C"
+  },
+  {
+    "slug": "ginkgo-biloba-120mg-double-strength",
+    "sku": "EM-GIN-BIL-120MG"
+  },
+  {
+    "slug": "fish-oil-omega-3-supplements",
+    "sku": "EM-FO-1100-90SG"
+  },
+  {
+    "slug": "europhia-men-libido-stamina",
+    "sku": "EM-EUR-30SV"
+  },
+  {
+    "slug": "collagen-boost-vitamin-c-rose-hip",
+    "sku": "EM-COLL-1000-90C"
+  },
+  {
+    "slug": "chromium-picolinate-1000mcg",
+    "sku": "EM-CHROM-1000-60T"
+  },
+  {
+    "slug": "biotin-10000mcg",
+    "sku": "EM-BIO-10K-120C"
+  },
+  {
+    "slug": "vitamin-b1-thiamine-100mg",
+    "sku": "EM-VIT-B1-THI-HCL-100MG"
+  },
+  {
+    "slug": "aqua-flush-pro",
+    "sku": "EM-AQUA-30SV"
+  },
+  {
+    "slug": "ubiquinol-coq10-200mg-piperine",
+    "sku": "EM-COQ10-200-90C"
+  },
+  {
+    "slug": "vitamin-b12-2000mcg",
+    "sku": "ET-Vitamin-B12-120-Cap"
+  },
+  {
+    "slug": "boronvital-3x-boron-citrate-5mg",
+    "sku": "EM-BOR-3X-120C"
+  },
+  {
+    "slug": "b-vitality-folic-acid-b12",
+    "sku": "EAR-BVITAL-B12-015"
+  },
+  {
+    "slug": "zinc-gluconate-50mg",
+    "sku": "EM-ZN-50-90C"
+  },
+  {
+    "slug": "apple-cider-vinegar-capsules",
+    "sku": "EM-ACV-90C"
+  },
+  {
+    "slug": "extra-strength-horny-goat-weed-with-maca-libido-vitality-boost",
+    "sku": "EM-HGW-60C"
+  },
+  {
+    "slug": "ashwagandha-600mg-double-strength",
+    "sku": "EM-ASH-600-90C"
+  },
+  {
+    "slug": "zma-with-melatonin",
+    "sku": "EM-ZMA-MEL"
+  },
+  {
+    "slug": "yohimbine-hcl-5-mg-double-strength",
+    "sku": "EM-YOH-90C"
+  },
+  {
+    "slug": "l-theanine-250mg",
+    "sku": "EM-LTH-250-120C"
+  },
+  {
+    "slug": "caffeine-l-theanine-300mg",
+    "sku": "EM-CAF-LTH-90C"
+  },
+  {
+    "slug": "chelated-magnesium-bisglycinate",
+    "sku": "EM-MG-BIS-90C"
+  },
+  {
+    "slug": "earthmaa-l-arginine-1800-mg-supplement",
+    "sku": "EM-LARG-180C"
+  },
+  {
+    "slug": "now-foods-collagen-peptides-powder",
+    "sku": "NOW-COLLAGEN-PEP-PWD"
+  },
+  {
+    "slug": "now-foods-chromium-picolinate-200mcg-veg-capsules",
+    "sku": "NOW-CHROMPIC-200MCG-VC"
+  },
+  {
+    "slug": "now-foods-tmg-1000-mg-tablets",
+    "sku": "NOW-TMG-1000MG-T"
+  },
+  {
+    "slug": "puritans-pride-turmeric-curcumin-capsules",
+    "sku": "PP-TURMERIC-CURCUMIN-C"
+  },
+  {
+    "slug": "puritans-pride-turmeric-ginger-capsules",
+    "sku": "PP-TURMERIC-GINGER-C"
+  },
+  {
+    "slug": "vitamin-e-400-iu-100-softgels",
+    "sku": "PP-VITE-400IU-100SG"
+  },
+  {
+    "slug": "puritans-pride-vitamin-d3-1000-iu-100-softgels",
+    "sku": "PP-VITD3-1000IU-100SG"
+  },
+  {
+    "slug": "insane-labz-asylum-cabinet-zma",
+    "sku": "IL-AC-ZMA"
+  },
+  {
+    "slug": "insane-labz-asylum-cabinet-hmb-120-caps",
+    "sku": "IL-AC-HMB-120"
+  },
+  {
+    "slug": "gat-testrol-fire-60-capsules",
+    "sku": "GAT-TESTROL-FIRE-60CAP"
+  },
+  {
+    "slug": "jnx-sports-the-curse-beta-alanine-powder",
+    "sku": "SF-2443-EWOJ"
+  },
+  {
+    "slug": "gat-sport-joint-support-tablets",
+    "sku": "GAT-JOINT-TAB"
+  },
+  {
+    "slug": "gat-sport-tribulus-veg-capsules",
+    "sku": "GAT-TRIB-VEG"
+  },
+  {
+    "slug": "gat-sport-l-carnitine-60-capsules",
+    "sku": "GAT-LCAR-60CAP"
+  },
+  {
+    "slug": "insane-labz-psychotic-high-stimulant-pre-workout",
+    "sku": "IL-PSYCHOTIC-PWO-35SV"
+  },
+  {
+    "slug": "insane-labz-psychotic-diablo",
+    "sku": "IL-PSY-DIABLO"
+  },
+  {
+    "slug": "ronnie-coleman-yeah-buddy-pre-workout-energy-powder",
+    "sku": "RC-YEAHBUDDY-PWO"
+  },
+  {
+    "slug": "ronnie-coleman-signature-bcaa-xs-supplement",
+    "sku": "RC-BCAA-XS"
+  },
+  {
+    "slug": "ronnie-coleman-hmb-xs",
+    "sku": "RC-HMB-XS"
+  },
+  {
+    "slug": "ronnie-coleman-vital-edition-pump-xs-60-capsules",
+    "sku": "RC-PUMP-XS-60"
+  },
+  {
+    "slug": "ronnie-coleman-vital-edition-test-xs-120-capsules",
+    "sku": "RC-TEST-XS-120"
+  },
+  {
+    "slug": "ronnie-coleman-l-carnitine-xs-4000",
+    "sku": "RC-LCARN-XS-4000"
+  },
+  {
+    "slug": "ronnie-coleman-l-carnitine-xs-liquid-3000-mg",
+    "sku": "RC-LCARN-LIQ-3000"
+  },
+  {
+    "slug": "nutrex-research-lipo-6-nighttime-30-capsules",
+    "sku": "NTR-LIPO6-NIGHT-30"
+  },
+  {
+    "slug": "nutrex-100-whey-protein-5lbs",
+    "sku": "NTR-WHEY-5LB"
+  },
+  {
+    "slug": "nutrex-research-isofit-whey-protein-powder-isolate-70-servings",
+    "sku": "NTR-ISOFIT-ISO-70"
+  },
+  {
+    "slug": "nutrex-research-isofit-guitt-free-cookies-and-cream-30-servings",
+    "sku": "NTR-ISOFIT-CNC-30"
+  },
+  {
+    "slug": "nutrex-research-isofit-whey-protein-powder-instantized-30-servings",
+    "sku": "NTR-ISOFIT-WHEY-30"
+  },
+  {
+    "slug": "nutrex-research-caffeine-200mg-60-capsules",
+    "sku": "NTR-CAFF200-60"
+  },
+  {
+    "slug": "nutrex-research-creatine-monohydrate-60-servings",
+    "sku": "NTR-CREATINE-MONO-60"
+  },
+  {
+    "slug": "nutrex-research-liquid-carnitine-3000-31-servings",
+    "sku": "NTR-LCAR3000-LIQ-31"
+  },
+  {
+    "slug": "nutrex-eaa-hydration-blood-orange-eaa-essential-amino-acids",
+    "sku": "NTR-EAA-HYDR-BO"
+  },
+  {
+    "slug": "nutrex-research-anabol-anabolic-activator-muscle-builder",
+    "sku": "NTR-ANABOL-ACT"
+  },
+  {
+    "slug": "nutrex-research-l-carnitine-1000-60-capsules",
+    "sku": "NTR-LCAR1000-60"
+  },
+  {
+    "slug": "nutrex-research-tribulus-1400-90-veg-capsules",
+    "sku": "NTR-TRIB1400-90"
+  },
+  {
+    "slug": "nutrex-research-t-up-advanced-performance-recovery-support-60-capsules",
+    "sku": "NTR-TUP-ADV-60"
+  },
+  {
+    "slug": "nutrex-research-niox-nitric-oxide-muscle-pumps-performance-boost",
+    "sku": "NTR-NIOX-NO"
+  },
+  {
+    "slug": "nutrex-research-lipo-6-stim-free-60-capsules",
+    "sku": "NTR-LIPO6-STIMFREE-60"
+  },
+  {
+    "slug": "nutrex-research-lipo-6-black-ultra-concentrate-60-capsules",
+    "sku": "NTR-LIPO6-BLACK-60"
+  },
+  {
+    "slug": "puritans-pride-magnesium-250mg",
+    "sku": "PP-MAG-250MG"
+  },
+  {
+    "slug": "puritans-pride-ginkgo-biloba-120mg",
+    "sku": "PP-GINKGO-120MG"
+  },
+  {
+    "slug": "puritans-pride-calcium-magnesium-zinc-with-bone-supplement",
+    "sku": "PP-CAL-MAG-ZINC-BONE"
+  },
+  {
+    "slug": "puritans-pride-vitamin-k-100-mcg",
+    "sku": "PP-VITK-100MCG"
+  },
+  {
+    "slug": "puritans-pride-probiotic-acidophilus-supplements",
+    "sku": "PP-PROBIOTIC-ACIDOPH-SUP"
+  },
+  {
+    "slug": "puritans-pride-zinc-gluconate",
+    "sku": "PP-ZINC-GLUCONATE"
+  },
+  {
+    "slug": "puritans-pride-calcium-magnesium-potassium",
+    "sku": "PP-CAL-MAG-POT"
+  },
+  {
+    "slug": "puritans-pride-vitamin-b12-500-mcg",
+    "sku": "PP-B12-500MCG"
+  },
+  {
+    "slug": "puritans-pride-potassium-99mg",
+    "sku": "PP-POTASSIUM-99MG"
+  },
+  {
+    "slug": "puritans-pride-echinacea-complex",
+    "sku": "PP-ECHINACEA-CPLX"
+  },
+  {
+    "slug": "puritans-pride-niacinamide-500mg",
+    "sku": "PP-NIACINAMIDE-500MG"
+  },
+  {
+    "slug": "puritans-pride-triple-magnesium-complex",
+    "sku": "PP-TRIPLE-MAG-CPLX"
+  },
+  {
+    "slug": "puritans-pride-probiotic-acidophilus",
+    "sku": "PP-PROBIOTIC-ACIDOPH"
+  },
+  {
+    "slug": "bone-vitality-pro-ccm-folic-acid-d3-k2",
+    "sku": "EAR-BONEVITAL-005"
+  },
+  {
+    "slug": "now-nac-1000mg-tablet",
+    "sku": "NOW-NAC-1000MG-T"
+  },
+  {
+    "slug": "now-foods-astaxanthin-4-mg-softgels",
+    "sku": "NOW-ASTAX-4MG-SG"
+  },
+  {
+    "slug": "evening-primrose-oil-500-mg",
+    "sku": "NOW-EPO-500MG"
+  },
+  {
+    "slug": "now-foods-water-out-100-veg-capsule",
+    "sku": "NOW-WATEROUT-100VC"
+  },
+  {
+    "slug": "now-foods-nac-600-mg",
+    "sku": "NOW-NAC-600MG"
+  },
+  {
+    "slug": "now-food-omega-3-6-9-1000-mg-softgels",
+    "sku": "NOW-OMEGA369-1000MG-SG"
+  },
+  {
+    "slug": "now-foods-cla-90-softgels",
+    "sku": "NOW-CLA-90SG"
+  },
+  {
+    "slug": "5-htp-100-mg-veg-capsule",
+    "sku": "NOW-5HTP-100MG-VC"
+  },
+  {
+    "slug": "now-foods-taurine-1000-mg-veg-capsules",
+    "sku": "NOW-TAUR-1000MG-VC"
+  },
+  {
+    "slug": "now-foods-magtein-veg-capsules",
+    "sku": "NOW-MAGTEIN-VC"
+  },
+  {
+    "slug": "now-foods-choline-inositol-500-mg-100-capsules",
+    "sku": "NOW-CHOL-INOS-500MG-100C"
+  },
+  {
+    "slug": "now-foods-joint-support-capsules",
+    "sku": "NOW-JOINT-SUPPORT-CAP"
+  },
+  {
+    "slug": "now-foods-horny-goat-weed-extract-750-mg-tablets",
+    "sku": "NOW-HGW-750MG-T"
+  },
+  {
+    "slug": "now-foods-biotin-10-mg-10000-mcg-veg-capsules",
+    "sku": "NOW-BIOTIN-10MG-VC"
+  },
+  {
+    "slug": "now-foods-boron-3-mg-100-veg-capsules",
+    "sku": "NOW-BORON-3MG"
+  },
+  {
+    "slug": "now-foods-paba-500-mg-veg-capsules",
+    "sku": "NOW-PABA-500MG-VC"
+  },
+  {
+    "slug": "now-foods-mood-support-with-st-johns-wort-90-veg-capsules",
+    "sku": "NOW-MOOD-SUPPORT-90VC"
+  },
+  {
+    "slug": "now-foods-vitamin-b-12-1000-mcg-lozenges",
+    "sku": "NOW-B12-1000MCG-LOZ"
+  },
+  {
+    "slug": "now-foods-omega-3-fish-oil-molecularly-distilled-softgels",
+    "sku": "NOW-OMEGA3-MD-SG"
+  },
+  {
+    "slug": "now-food-vitamin-a-25000-iu-softgels",
+    "sku": "NOW-GARLIC-SG"
+  },
+  {
+    "slug": "now-foods-garlic-oil-1500-mg-100-softgels",
+    "sku": "NOW-GARLIC-1500MG-100SG"
+  },
+  {
+    "slug": "now-foods-glutathione-500-mg-veg-capsules",
+    "sku": "NOW-GLUTA-500MG-VC"
+  },
+  {
+    "slug": "now-foods-mega-d3-mk-7",
+    "sku": "NOW-MEGA-D3-MK7"
+  },
+  {
+    "slug": "now-foods-vitamin-d3-2000-iu-30-softgels",
+    "sku": "NOW-D3-2000IU-30SG"
+  },
+  {
+    "slug": "now-foods-vitamin-d3-2000-iu-softgels",
+    "sku": "NOW-D3-2000IU-SG"
+  },
+  {
+    "slug": "now-foods-vitamin-a-d-10000400-iu-softgels",
+    "sku": "NOW-VITAD-10000-400-SG"
+  },
+  {
+    "slug": "now-foods-vitamin-d3-10000-iu-softgels",
+    "sku": "NOW-D3-10000IU-SG"
+  },
+  {
+    "slug": "now-foods-methyl-b-12-1000-mcg-lozenges",
+    "sku": "NOW-MB12-1000MCG-LOZ"
+  },
+  {
+    "slug": "now-foods-r-r-rest-and-repair-veg-capsules",
+    "sku": "NOW-RR-REST-REPAIR-VC"
+  },
+  {
+    "slug": "now-sports-arginine-ornithine-250-veg-capsules",
+    "sku": "NOW-AO-250VC"
+  },
+  {
+    "slug": "now-foods-l-arginine-double-strength-1000mg-tablets",
+    "sku": "NOW-L-ARGININE-100C"
+  },
+  {
+    "slug": "now-foods-kre-alkalyn-creatine-veg-capsules",
+    "sku": "NOW-KREALKA-CREAT-VC"
+  },
+  {
+    "slug": "puritans-pride-omega-3-fish-oil-1200-mg-softgels",
+    "sku": "PP-OMEGA3-1200MG-SG"
+  },
+  {
+    "slug": "now-foods-amino-complete-veg-capsules",
+    "sku": "NOW-AMINO-COMP-VC"
+  },
+  {
+    "slug": "puritans-pride-glucosamine-chondroitin-msm",
+    "sku": "PP-GLUCOS-CHON-MSM"
+  },
+  {
+    "slug": "puritans-pride-berberine-500mg",
+    "sku": "SF-2443-82MX"
+  },
+  {
+    "slug": "now-foods-zma-veg-capsules",
+    "sku": "NOW-ZMA-VC"
+  },
+  {
+    "slug": "now-foods-vitamin-e-400-mixed-tocopherols-50-softgels",
+    "sku": "Now-Foods-Vitamin-E"
+  },
+  {
+    "slug": "now-foods-vitamin-d3-k2-capsules",
+    "sku": "NOW-D3-K2-CAP"
+  },
+  {
+    "slug": "now-foods-glucosamine-chondroitin-with-msm-capsules",
+    "sku": "NOW-GLU-CHON-MSM-CAP"
+  },
+  {
+    "slug": "now-foods-melatonin-5-mg-veg-capsules",
+    "sku": "NOW-MEL-5MG-VC"
+  },
+  {
+    "slug": "puritans-pride-spirulina-500mg",
+    "sku": "PP-SPIRULINA-500MG"
+  },
+  {
+    "slug": "now-foods-ultra-a-d3-250001000-softgels",
+    "sku": "NOW-ULTRAAD-25000-1000-SG"
+  },
+  {
+    "slug": "now-foods-gaba-500-mg-veg-capsules",
+    "sku": "NOW-GABA-500MG-VC"
+  },
+  {
+    "slug": "now-foods-supplements-vitamin-d-3-5000-iu-120-softgels",
+    "sku": "NOW-D3-5000IU-120SG"
+  },
+  {
+    "slug": "carrot-cake-grainly-cream-of-rice",
+    "sku": "GRN-CR-CARROTCAKE-01"
+  },
+  {
+    "slug": "kunafa-chocolate-grainly-cream-of-rice",
+    "sku": "GRN-CR-KUNAFA-CHOCOLATE-01"
+  },
+  {
+    "slug": "baklava-grainly-cream-of-rice",
+    "sku": "GRN-CR-BAKLAVA-01"
+  },
+  {
+    "slug": "batheeth-grainly-cream-of-rice",
+    "sku": "GRN-CR-BATHEETH-01"
+  },
+  {
+    "slug": "salted-caramel-grainly-cream-of-rice",
+    "sku": "GRN-CR-SALTEDCARAMEL-01"
+  },
+  {
+    "slug": "banana-bread-grainly-cream-of-rice",
+    "sku": "GRN-CR-BANANABREAD-01"
+  },
+  {
+    "slug": "now-foods-tri-chromium-500-mcg-veg-capsules",
+    "sku": "NOW-TRICHROM-500MCG-VC"
+  },
+  {
+    "slug": "soleh-zard-grainly-cream-of-rice",
+    "sku": "GRN-CR-SOLEHZARD-01"
+  },
+  {
+    "slug": "cookies-and-cream-grainly-cream-of-rice",
+    "sku": "GRN-CR-COOKIESCREAM-01"
+  },
+  {
+    "slug": "firni-grainly-cream-of-rice",
+    "sku": "GRN-CR-FIRNI-01"
+  },
+  {
+    "slug": "tiramisu-grainly-cream-of-rice",
+    "sku": "GRN-CR-TIRAMISU-01"
+  },
+  {
+    "slug": "peach-and-cream-grainly-cream-of-rice",
+    "sku": "GRN-CR-PEACHCREAM-01"
+  },
+  {
+    "slug": "strawberry-shortcake-grainly-cream-of-rice",
+    "sku": "GRN-CR-STRAWBERRYSHORTCAKE-01"
+  },
+  {
+    "slug": "blueberry-muffin-grainly-cream-of-rice",
+    "sku": "GRN-CR-BLUEBERRYMUFFIN-01"
+  },
+  {
+    "slug": "chocolate-peanut-butter-grainly-cream-of-rice",
+    "sku": "GRN-CR-CHOCPEANUTBUTTER-01"
+  },
+  {
+    "slug": "apple-pie-grainly-cream-of-rice",
+    "sku": "GRN-CR-APPLEPIE-01"
+  },
+  {
+    "slug": "tri-chromium-500-mcg-with-cinnamon-veg-capsules-1",
+    "sku": "SF-2443-UONT"
+  },
+  {
+    "slug": "now-foods-l-lysine-500-mg-veg-tablets",
+    "sku": "NOW-LYS-500MG-VT"
+  },
+  {
+    "slug": "now-foods-magnesium-glycinate-with-bioperine-60-veg-capsules",
+    "sku": "NOW-MAGGLY-BP-60VC"
+  },
+  {
+    "slug": "now-foods-melatonin-10-mg-veg-capsules",
+    "sku": "NOW-MEL-10MG-VC"
+  },
+  {
+    "slug": "now-foods-bone-strength-capsules",
+    "sku": "NOW-BONE-STRENGTH-CAP"
+  },
+  {
+    "slug": "now-foods-fenugreek-500-mg-veg-capsules",
+    "sku": "NOW-FENU-500MG-VC"
+  },
+  {
+    "slug": "selenium-100-mcg",
+    "sku": "SF-2443-93GZ"
+  },
+  {
+    "slug": "now-food-vitamin-a-10000-iu-softgels",
+    "sku": "NOW-VITA-10000IU-SG"
+  },
+  {
+    "slug": "now-foods-biotin-5000-mcg-veg-capsule",
+    "sku": "NOW-BIOTIN-5000MCG-VC"
+  },
+  {
+    "slug": "now-foods-testo-jack-300-veg-capsule",
+    "sku": "NOW-TESTOJACK-300-VC"
+  },
+  {
+    "slug": "now-foods-krill-coq10-softgels",
+    "sku": "NOW-KRILL-COQ10-SG"
+  },
+  {
+    "slug": "thermo-nuke-xt-advanced-thermogenic-formula-for-fast-fat-loss",
+    "sku": "PROMO-THERMO-NUKE-XT"
+  },
+  {
+    "slug": "hydrapump-muscle-fullness-vascularity-hydration-endurance-strength-performance",
+    "sku": "PROMO-HYDRAPUMP"
+  },
+  {
+    "slug": "warflex-high-stim-test-booster-preworkout",
+    "sku": "PROMO-WARFLEX-HS"
+  },
+  {
+    "slug": "father-of-insane-high-stim-pre-workout",
+    "sku": "PM-PRE-FOI"
+  },
+  {
+    "slug": "inopower-r",
+    "sku": "PROMO-INP-R"
+  },
+  {
+    "slug": "vitamin-d3-2000iu-k2-mk7",
+    "sku": "EAR-D3-2000-K2-004"
+  },
+  {
+    "slug": "dhea-100mg-dehydroepiandrosterone",
+    "sku": "EM-DHEA-100-120C"
+  },
+  {
+    "slug": "cmz-calcium-magnesium-zinc-vitamin-d3",
+    "sku": "EAR-CMZ-D3-002"
+  },
+  {
+    "slug": "warflex-preworkout-trial-pack",
+    "sku": "PROMO-WARFLEX-TRIAL"
+  },
+  {
+    "slug": "father-of-insane-elite-trial-pack-6-sachets",
+    "sku": "PROMO-FOI-ELITE-TRIAL-6"
+  },
+  {
+    "slug": "the-promolecules-elite-mix-trial-pack-3-foi-3-warflex",
+    "sku": "PROMO-ELITE-MIX-TRIAL-6"
+  },
+  {
+    "slug": "mf-labs-black-series-creatine-monohydrate-unflavoured-100g",
+    "sku": "MFL-BS-CREATINE-100G"
+  },
+  {
+    "slug": "nutrex-research-lipo-6-diuretic",
+    "sku": "NTR-LIPO6-DIUR"
+  },
+  {
+    "slug": "nutrex-research-lipo-6-intense-ultra-concentrate",
+    "sku": "NTR-LIPO6-INTENSE"
+  },
+  {
+    "slug": "nutrex-research-lipo-6-hardcore",
+    "sku": "NTR-LIPO6-HC"
+  },
+  {
+    "slug": "nutrex-research-lipo-6-hers-ultra-concentrate",
+    "sku": "NTR-LIPO6-HERS"
+  },
+  {
+    "slug": "father-of-insane-v2-high-stim-pre-workout",
+    "sku": "PROMO-FOI-V2-HS"
+  },
+  {
+    "slug": "earthmaa-fenuvital-supplement",
+    "sku": "EAR-FENUVITAL-001"
+  },
+  {
+    "slug": "myfitness-chocolate-peanut-butter-crunchy",
+    "sku": "MF1250-CHOC-CRUNCH"
+  },
+  {
+    "slug": "nutrex-research-alpha-t-magnum-testosterone-muscle-libido-booster",
+    "sku": "NTR-ALPHAT-MAG"
+  },
+  {
+    "slug": "nutrex-research-hmb-1000-120-capsules-muscle-recovery-lean-muscle-support-supplement",
+    "sku": "NTR-HMB1000-120"
+  },
+  {
+    "slug": "nutrex-research-vitadapt-complete-90-capsules-sports-multivitamin-for-energy-immunity-daily-wellness",
+    "sku": "NTR-VITADAPT-90"
+  },
+  {
+    "slug": "nutrex-research-100-whey-protein-chocolate-64-servings",
+    "sku": "NTX-WHEY-CHOC-64"
+  },
+  {
+    "slug": "ronnie-coleman-signature-series-omega-3-xs-fish-oil-softgels",
+    "sku": "RC-OMEGA3-XS"
+  },
+  {
+    "slug": "insane-labz-psychotic-cutz",
+    "sku": "Insane-Labz-Psychotic-Cut-45-Cap"
+  },
+  {
+    "slug": "arginine-citrulline-500-mg-250-mg-veg-capsules",
+    "sku": "NOW-ARGCIT-500-250MG-VC"
+  },
+  {
+    "slug": "l-arginine-1000-mg-double-strength-tablets",
+    "sku": "NOW-ARG-1000MG-DS-T"
+  },
+  {
+    "slug": "now-foods-vitamin-d3-10000-iu-120-softgels",
+    "sku": "NOW-D3-10000IU-120SG"
+  },
+  {
+    "slug": "super-omega-epa-fish-oil-double-strength-softgels",
+    "sku": "NOW-SOMEGA-EPA-DS-SG"
+  },
+  {
+    "slug": "vitamin-b-100-veg-capsules",
+    "sku": "NOW-VITB100-VC"
+  },
+  {
+    "slug": "now-foods-vitamin-a-d-100-softgels",
+    "sku": "NOW-VITAD-100SG"
+  },
+  {
+    "slug": "now-supplements-l-tyrosine-500-mg-capsules",
+    "sku": "NOW-TYRO-500MG-CAP"
+  },
+  {
+    "slug": "now-foods-niacin-500-mg-veg-capsules",
+    "sku": "now-foods-niacin-500-mg-veg-capsules"
+  },
+  {
+    "slug": "now-foods-inositol-500mg-capsules",
+    "sku": "NOW-INOS-500MG-CAP"
+  },
+  {
+    "slug": "now-foods-acetyl-l-carnitine-500-mg-veg-capsules",
+    "sku": "NOW-ALCAR-500MG-VC"
+  },
+  {
+    "slug": "now-foods-l-carnitine-500-mg-veg-capsule",
+    "sku": "NOW-LCAR-500MG-VC"
+  },
+  {
+    "slug": "now-foods-l-theanine-double-strength-200-mg-veg-capsules",
+    "sku": "SF-2443-OCBY"
+  },
+  {
+    "slug": "now-foods-supplements-selenium-100-mcg-100-tablets",
+    "sku": "NOW-SEL-100MCG-100T"
+  },
+  {
+    "slug": "now-foods-supplements-selenium-200-mcg-90-veg-capsules",
+    "sku": "NOW-SEL-200MCG-90VC"
+  },
+  {
+    "slug": "puritans-pride-omega-3-fish-oil-1500-mg-60-softgels",
+    "sku": "PP-OMEGA3-1500MG-60SG"
+  },
+  {
+    "slug": "puritans-pride-vitamin-b12-1000mcg-timed-release",
+    "sku": "PP-B12-1000MCG-TR"
+  },
+  {
+    "slug": "puritans-pride-magnesium-250mg-100-tablets",
+    "sku": "PP-MAG-250MG-100T"
+  },
+  {
+    "slug": "puritans-pride-vitamin-c-1000-mg-with-bioflavonoids-and-wild-rose-hips",
+    "sku": "PP-VITC-1000MG-BIO-60T"
+  },
+  {
+    "slug": "puritans-pride-berberine-500mg-60-capsules",
+    "sku": "PP-BERBERINE-500MG-60C"
+  },
+  {
+    "slug": "puritans-pride-co-q10-100mg-60-softgels",
+    "sku": "PP-COQ10-100MG-60SG"
+  },
+  {
+    "slug": "designer-gainz-extra-potent-test-booster-30-capsules",
+    "sku": "DESIGNER-GAINZ-TESTBOOSTER-30CAPS"
+  }
+]

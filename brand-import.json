@@ -1,0 +1,890 @@
+{
+  "brands": [
+    {
+      "name": "Earthmaa Foods",
+      "slug": "earthmaa-foods"
+    },
+    {
+      "name": "GAT SPORT",
+      "slug": "gat-sport"
+    },
+    {
+      "name": "Grainly",
+      "slug": "grainly"
+    },
+    {
+      "name": "Insane Labz",
+      "slug": "insane-labz"
+    },
+    {
+      "name": "JNX Sports",
+      "slug": "jnx-sports"
+    },
+    {
+      "name": "MF LABS",
+      "slug": "mf-labs"
+    },
+    {
+      "name": "MyFitness",
+      "slug": "myfitness"
+    },
+    {
+      "name": "Now foods",
+      "slug": "now-foods"
+    },
+    {
+      "name": "Nutrex Research",
+      "slug": "nutrex-research"
+    },
+    {
+      "name": "Puritan's Pride",
+      "slug": "puritans-pride"
+    },
+    {
+      "name": "Ronnie Coleman",
+      "slug": "ronnie-coleman"
+    },
+    {
+      "name": "promolecules",
+      "slug": "promolecules"
+    }
+  ],
+  "links": [
+    {
+      "slug": "vitamin-d3-5000iu-bone-immunity-supplements",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "tongkat-ali-with-tribulus-shilajit",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "ultimate-testrovital",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "sustain-8-hr-caffeine-matrix-250-mg",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "nitroforce-elite-nitric-oxide-booster",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "3x-pump-nitrocore",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "neurocharge-synergy-brain-energy-focus",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "mindsharp-alpha-gpc-huperzine-a-brain-focus-supplement",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "max-strength-milk-thistle-capsules",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "livercare-elite-glutathione",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "leanguard-creatine-hcl-hmb-900mg",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "extra-strenght-l-tyrosine-750mg",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "vitamin-k2-200mcg-mk-7",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "hmb-1000mg-ca-beta-hydroxy-beta-methylbutyrate",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "double-strength-glutathione-reduced-1000mg",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "korean-panax-ginseng-1200mg",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "ginkgo-biloba-120mg-double-strength",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "fish-oil-omega-3-supplements",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "europhia-men-libido-stamina",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "collagen-boost-vitamin-c-rose-hip",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "chromium-picolinate-1000mcg",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "biotin-10000mcg",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "vitamin-b1-thiamine-100mg",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "aqua-flush-pro",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "ubiquinol-coq10-200mg-piperine",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "vitamin-b12-2000mcg",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "boronvital-3x-boron-citrate-5mg",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "b-vitality-folic-acid-b12",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "zinc-gluconate-50mg",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "apple-cider-vinegar-capsules",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "extra-strength-horny-goat-weed-with-maca-libido-vitality-boost",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "ashwagandha-600mg-double-strength",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "zma-with-melatonin",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "yohimbine-hcl-5-mg-double-strength",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "l-theanine-250mg",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "caffeine-l-theanine-300mg",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "chelated-magnesium-bisglycinate",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "earthmaa-l-arginine-1800-mg-supplement",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "now-foods-collagen-peptides-powder",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-chromium-picolinate-200mcg-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-tmg-1000-mg-tablets",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "puritans-pride-turmeric-curcumin-capsules",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-turmeric-ginger-capsules",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "vitamin-e-400-iu-100-softgels",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-vitamin-d3-1000-iu-100-softgels",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "insane-labz-asylum-cabinet-zma",
+      "brand": "insane-labz"
+    },
+    {
+      "slug": "insane-labz-asylum-cabinet-hmb-120-caps",
+      "brand": "insane-labz"
+    },
+    {
+      "slug": "gat-testrol-fire-60-capsules",
+      "brand": "gat-sport"
+    },
+    {
+      "slug": "jnx-sports-the-curse-beta-alanine-powder",
+      "brand": "jnx-sports"
+    },
+    {
+      "slug": "gat-sport-joint-support-tablets",
+      "brand": "gat-sport"
+    },
+    {
+      "slug": "gat-sport-tribulus-veg-capsules",
+      "brand": "gat-sport"
+    },
+    {
+      "slug": "gat-sport-l-carnitine-60-capsules",
+      "brand": "gat-sport"
+    },
+    {
+      "slug": "insane-labz-psychotic-high-stimulant-pre-workout",
+      "brand": "insane-labz"
+    },
+    {
+      "slug": "insane-labz-psychotic-diablo",
+      "brand": "insane-labz"
+    },
+    {
+      "slug": "ronnie-coleman-yeah-buddy-pre-workout-energy-powder",
+      "brand": "ronnie-coleman"
+    },
+    {
+      "slug": "ronnie-coleman-signature-bcaa-xs-supplement",
+      "brand": "ronnie-coleman"
+    },
+    {
+      "slug": "ronnie-coleman-hmb-xs",
+      "brand": "ronnie-coleman"
+    },
+    {
+      "slug": "ronnie-coleman-l-arginine-xs-100-capsules",
+      "brand": "ronnie-coleman"
+    },
+    {
+      "slug": "ronnie-coleman-vital-edition-pump-xs-60-capsules",
+      "brand": "ronnie-coleman"
+    },
+    {
+      "slug": "ronnie-coleman-vital-edition-test-xs-120-capsules",
+      "brand": "ronnie-coleman"
+    },
+    {
+      "slug": "nutrex-l-arginine-1000mg",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "ronnie-coleman-l-carnitine-xs-4000",
+      "brand": "ronnie-coleman"
+    },
+    {
+      "slug": "ronnie-coleman-l-carnitine-xs-liquid-3000-mg",
+      "brand": "ronnie-coleman"
+    },
+    {
+      "slug": "nutrex-research-lipo-6-nighttime-30-capsules",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-100-whey-protein-5lbs",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-isofit-whey-protein-powder-isolate-70-servings",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-isofit-guitt-free-cookies-and-cream-30-servings",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-isofit-whey-protein-powder-instantized-30-servings",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-caffeine-200mg-60-capsules",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-creatine-monohydrate-60-servings",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-liquid-carnitine-3000-31-servings",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-eaa-hydration-blood-orange-eaa-essential-amino-acids",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-anabol-anabolic-activator-muscle-builder",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-l-carnitine-1000-60-capsules",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-tribulus-1400-90-veg-capsules",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-t-up-advanced-performance-recovery-support-60-capsules",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-niox-nitric-oxide-muscle-pumps-performance-boost",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-lipo-6-stim-free-60-capsules",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-lipo-6-black-ultra-concentrate-60-capsules",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "puritans-pride-magnesium-250mg",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-ginkgo-biloba-120mg",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-calcium-magnesium-zinc-with-bone-supplement",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-vitamin-k-100-mcg",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-probiotic-acidophilus-supplements",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-zinc-gluconate",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-calcium-magnesium-potassium",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-vitamin-b12-500-mcg",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-potassium-99mg",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-echinacea-complex",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-niacinamide-500mg",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-triple-magnesium-complex",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-probiotic-acidophilus",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "bone-vitality-pro-ccm-folic-acid-d3-k2",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "now-nac-1000mg-tablet",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-astaxanthin-4-mg-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "evening-primrose-oil-500-mg",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-water-out-100-veg-capsule",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-nac-600-mg",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-food-omega-3-6-9-1000-mg-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-cla-90-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "5-htp-100-mg-veg-capsule",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-taurine-1000-mg-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-magtein-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-choline-inositol-500-mg-100-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-joint-support-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-horny-goat-weed-extract-750-mg-tablets",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-biotin-10-mg-10000-mcg-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-boron-3-mg-100-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-paba-500-mg-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-mood-support-with-st-johns-wort-90-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-vitamin-b-12-1000-mcg-lozenges",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-omega-3-fish-oil-molecularly-distilled-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-food-vitamin-a-25000-iu-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-garlic-oil-1500-mg-100-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-glutathione-500-mg-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-mega-d3-mk-7",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-vitamin-d3-2000-iu-30-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-vitamin-d3-2000-iu-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-vitamin-a-d-10000400-iu-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-vitamin-d3-10000-iu-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-methyl-b-12-1000-mcg-lozenges",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-r-r-rest-and-repair-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-sports-arginine-ornithine-250-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-l-arginine-double-strength-1000mg-tablets",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-kre-alkalyn-creatine-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "puritans-pride-omega-3-fish-oil-1200-mg-softgels",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "now-foods-amino-complete-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "puritans-pride-glucosamine-chondroitin-msm",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-berberine-500mg",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "now-foods-zma-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "puritans-pride-q-sorb-coq10-100mg",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "now-foods-vitamin-e-400-mixed-tocopherols-50-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-vitamin-d3-k2-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-glucosamine-chondroitin-with-msm-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-melatonin-5-mg-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "puritans-pride-spirulina-500mg",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "now-foods-ultra-a-d3-250001000-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-gaba-500-mg-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-supplements-vitamin-d-3-5000-iu-120-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "carrot-cake-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "kunafa-chocolate-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "baklava-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "batheeth-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "salted-caramel-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "banana-bread-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "now-foods-tri-chromium-500-mcg-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "soleh-zard-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "cookies-and-cream-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "firni-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "tiramisu-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "peach-and-cream-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "strawberry-shortcake-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "blueberry-muffin-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "chocolate-peanut-butter-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "apple-pie-grainly-cream-of-rice",
+      "brand": "grainly"
+    },
+    {
+      "slug": "tri-chromium-500-mcg-with-cinnamon-veg-capsules-1",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-l-lysine-500-mg-veg-tablets",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-magnesium-glycinate-with-bioperine-60-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-melatonin-10-mg-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-bone-strength-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-fenugreek-500-mg-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "selenium-100-mcg",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-food-vitamin-a-10000-iu-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-biotin-5000-mcg-veg-capsule",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-testo-jack-300-veg-capsule",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-krill-coq10-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "thermo-nuke-xt-advanced-thermogenic-formula-for-fast-fat-loss",
+      "brand": "promolecules"
+    },
+    {
+      "slug": "hydrapump-muscle-fullness-vascularity-hydration-endurance-strength-performance",
+      "brand": "promolecules"
+    },
+    {
+      "slug": "warflex-high-stim-test-booster-preworkout",
+      "brand": "promolecules"
+    },
+    {
+      "slug": "father-of-insane-high-stim-pre-workout",
+      "brand": "promolecules"
+    },
+    {
+      "slug": "inopower-r",
+      "brand": "promolecules"
+    },
+    {
+      "slug": "vitamin-d3-2000iu-k2-mk7",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "dhea-100mg-dehydroepiandrosterone",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "cmz-calcium-magnesium-zinc-vitamin-d3",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "warflex-preworkout-trial-pack",
+      "brand": "promolecules"
+    },
+    {
+      "slug": "father-of-insane-elite-trial-pack-6-sachets",
+      "brand": "promolecules"
+    },
+    {
+      "slug": "the-promolecules-elite-mix-trial-pack-3-foi-3-warflex",
+      "brand": "promolecules"
+    },
+    {
+      "slug": "mf-labs-black-series-creatine-monohydrate-unflavoured-100g",
+      "brand": "mf-labs"
+    },
+    {
+      "slug": "nutrex-research-lipo-6-diuretic",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-lipo-6-intense-ultra-concentrate",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-lipo-6-hardcore",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-lipo-6-hers-ultra-concentrate",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "father-of-insane-v2-high-stim-pre-workout",
+      "brand": "promolecules"
+    },
+    {
+      "slug": "earthmaa-fenuvital-supplement",
+      "brand": "earthmaa-foods"
+    },
+    {
+      "slug": "myfitness-chocolate-peanut-butter-crunchy",
+      "brand": "myfitness"
+    },
+    {
+      "slug": "nutrex-research-alpha-t-magnum-testosterone-muscle-libido-booster",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-hmb-1000-120-capsules-muscle-recovery-lean-muscle-support-supplement",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-vitadapt-complete-90-capsules-sports-multivitamin-for-energy-immunity-daily-wellness",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "nutrex-research-100-whey-protein-chocolate-64-servings",
+      "brand": "nutrex-research"
+    },
+    {
+      "slug": "ronnie-coleman-signature-series-omega-3-xs-fish-oil-softgels",
+      "brand": "ronnie-coleman"
+    },
+    {
+      "slug": "insane-labz-psychotic-cutz",
+      "brand": "insane-labz"
+    },
+    {
+      "slug": "arginine-citrulline-500-mg-250-mg-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "l-arginine-1000-mg-double-strength-tablets",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-vitamin-d3-10000-iu-120-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "super-omega-epa-fish-oil-double-strength-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "vitamin-b-100-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-vitamin-a-d-100-softgels",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-supplements-l-tyrosine-500-mg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-inositol-500mg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-acetyl-l-carnitine-500-mg-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-l-carnitine-500-mg-veg-capsule",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-supplements-selenium-100-mcg-100-tablets",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "now-foods-supplements-selenium-200-mcg-90-veg-capsules",
+      "brand": "now-foods"
+    },
+    {
+      "slug": "puritans-pride-omega-3-fish-oil-1500-mg-60-softgels",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-vitamin-b12-1000mcg-timed-release",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-magnesium-250mg-100-tablets",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-vitamin-c-1000-mg-with-bioflavonoids-and-wild-rose-hips",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-berberine-500mg-60-capsules",
+      "brand": "puritans-pride"
+    },
+    {
+      "slug": "puritans-pride-co-q10-100mg-60-softgels",
+      "brand": "puritans-pride"
+    }
+  ]
+}
