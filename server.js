@@ -45,11 +45,11 @@ app.set("trust proxy", 1);
 app.use(
   cors({
     origin: [
-      "http://localhost:3000",
+     "http://localhost:3000",
       "http://localhost:3001",
       "http://192.168.29.59:3000",
       "http://192.168.29.59:3001",
-      "https://shakti-tools-hardware-1.onrender.com/"
+      "https://shakti-tools-hardware-1.onrender.com",
     
       
     ],
