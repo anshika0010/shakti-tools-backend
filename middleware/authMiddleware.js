@@ -13,10 +13,26 @@ export const protect = async (req, res, next) => {
       });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.id },
-    });
+    let decoded;
+    try {
+      decoded = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (err) {
+      console.error("JWT verify error:", err.message);
+      return res.status(401).json({
+        success: false,
+        message: "Not authorized, invalid token",
+      });
+    }
+
+    // DB lookup — connection drop pe ek baar retry. DB error ko 401 nahi bhejte,
+    // warna frontend user ko galti se logout kar deta hai.
+    let user;
+    try {
+      user = await prisma.user.findUnique({ where: { id: decoded.id } });
+    } catch (err) {
+      console.warn("protect: user lookup failed, retrying once:", err.message);
+      user = await prisma.user.findUnique({ where: { id: decoded.id } });
+    }
 
     if (!user) {
       return res.status(401).json({
@@ -28,11 +44,10 @@ export const protect = async (req, res, next) => {
     req.user = user;
     next();
   } catch (err) {
-            console.error("JWT verify error:", err.message);
-
-    res.status(401).json({
+    console.error("protect: database error:", err.message);
+    res.status(503).json({
       success: false,
-      message: "Not authorized, invalid token",
+      message: "Service temporarily unavailable, please try again",
     });
   }
 };

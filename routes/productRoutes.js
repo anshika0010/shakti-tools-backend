@@ -26,6 +26,7 @@ import {
    updateProductStatus,
    getComboProducts,
    filterProducts,
+   checkSkuExists,
 } from "../controllers/productController.js";
 
 const productUpload = upload.fields([
@@ -36,6 +37,7 @@ const productUpload = upload.fields([
 
 router.get("/top-selling", getTopSellingProducts);
 router.get("/dashboard/all", protect, admin, getAllProductsAdmin);
+router.get("/check-sku", protect, admin, checkSkuExists); // NAYA — admin form mein duplicate SKU check (/:identifier se pehle hona chahiye)
 
 router.post(
   "/",

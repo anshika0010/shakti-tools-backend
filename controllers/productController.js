@@ -4,6 +4,30 @@ import { keys } from "../lib/keys.js";
 import { getEffectivePricing } from "../utils/productHelpers.js";
 // Attributes ko har jagah same shape mein fetch karne ke liye
 
+// Helper — Prisma unique constraint error (P2002) ko friendly 409 response mein badalta hai.
+// Returns true agar response bhej diya.
+function sendUniqueConstraintError(res, error) {
+  if (error?.code !== "P2002") return false;
+
+  const target = [
+    ...(Array.isArray(error.meta?.target) ? error.meta.target : [error.meta?.target]),
+    error.message,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  let message = "A product with these details already exists.";
+  if (target.includes("sku")) {
+    message = "This SKU already exists. Please use a different SKU.";
+  } else if (target.includes("slug")) {
+    message = "A product with this slug already exists. Please change the product name or slug.";
+  }
+
+  res.status(409).json({ success: false, message, field: target.includes("sku") ? "sku" : target.includes("slug") ? "slug" : undefined });
+  return true;
+}
+
 // Helper — unique slug generate karta hai (agar duplicate ho to -2, -3 add karta hai)
 async function generateUniqueSlug(baseSlug, excludeId = null) {
   let slug = baseSlug;
@@ -78,10 +102,35 @@ const tagConnect = (tags = []) => {
 import cloudinary from "../config/cloudinary.js";
 
 // Helper — file ko Cloudinary pe upload karke URL deta hai
-const uploadToCloudinary = async (file, folder = "cost2cost/products") => {
-  const base64 = `data:${file.mimetype};base64,${file.buffer.toString("base64")}`;
-  const result = await cloudinary.uploader.upload(base64, { folder });
-  return result.secure_url;
+// Base64 ki jagah stream se bhejte hain (33% kam data), 2 min timeout, aur
+// timeout / network error pe 2 baar retry — warna "Request Timeout 499" aata tha.
+const streamUpload = (file, folder) =>
+  new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder, timeout: 120000 },
+      (error, result) => (error ? reject(error) : resolve(result))
+    );
+    stream.end(file.buffer);
+  });
+
+const isRetryableUploadError = (err) =>
+  err?.http_code === 499 ||
+  err?.name === "TimeoutError" ||
+  ["ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND"].includes(err?.code) ||
+  (err?.http_code >= 500 && err?.http_code < 600);
+
+const uploadToCloudinary = async (file, folder = "cost2cost/products", retries = 2) => {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const result = await streamUpload(file, folder);
+      return result.secure_url;
+    } catch (err) {
+      const error = err?.error || err; // cloudinary kabhi { error: {...} } shape mein deta hai
+      if (attempt >= retries || !isRetryableUploadError(error)) throw error;
+      console.warn(`Cloudinary upload retry ${attempt + 1}/${retries}:`, error.message);
+      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+    }
+  }
 };
 
 // Variant image files (req.files.variantImages) upload hote hain in the
@@ -154,6 +203,12 @@ export const createProduct = async (req, res) => {
       if (rest[key] !== undefined) {
         productData[key] = rest[key];
       }
+    }
+
+    // NAYA — SKU @unique hai: khaali SKU ko "" ki jagah null save karo,
+    // warna doosra bina-SKU product "Product_sku_key" unique error dega
+    if (productData.sku !== undefined) {
+      productData.sku = String(productData.sku).trim() || null;
     }
 
     if (rest.seo !== undefined) {
@@ -269,6 +324,7 @@ productData.slug = await generateUniqueSlug(baseSlug);
  await bumpListVersion();
     res.status(201).json({ success: true, product });
   } catch (error) {
+    if (sendUniqueConstraintError(res, error)) return;
     console.error("createProduct:", error);
     res.status(500).json({ success: false, message: error.message });
   }
@@ -480,6 +536,12 @@ export const updateProduct = async (req, res) => {
       }
     }
 
+    // NAYA — SKU @unique hai: khaali SKU ko "" ki jagah null save karo,
+    // warna doosra bina-SKU product "Product_sku_key" unique error dega
+    if (productData.sku !== undefined) {
+      productData.sku = String(productData.sku).trim() || null;
+    }
+
     if (rest.seo !== undefined) {
       productData.seo = typeof rest.seo === "string" ? JSON.parse(rest.seo) : rest.seo;
     }
@@ -625,6 +687,7 @@ export const updateProduct = async (req, res) => {
  await bumpListVersion();
     res.json({ success: true, product });
   } catch (error) {
+    if (sendUniqueConstraintError(res, error)) return;
     console.error("updateProduct:", error);
     res.status(500).json({ success: false, message: error.message });
   }
@@ -898,6 +961,32 @@ export const toggleProductSection = async (req, res) => {
  await bumpListVersion();
     res.json({ success: true, message: `${fieldName} toggled`, product: updated });
   } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// NAYA — Admin: SKU already kisi aur product ka hai ya nahi (exact match)
+// GET /api/products/check-sku?sku=ABC-001&excludeId=12
+export const checkSkuExists = async (req, res) => {
+  try {
+    const sku = String(req.query.sku || "").trim();
+    const excludeId = parseInt(req.query.excludeId, 10);
+
+    if (!sku) {
+      return res.json({ success: true, exists: false });
+    }
+
+    const product = await prisma.product.findFirst({
+      where: {
+        sku: { equals: sku, mode: "insensitive" },
+        ...(Number.isNaN(excludeId) ? {} : { id: { not: excludeId } }),
+      },
+      select: { id: true, name: true, sku: true },
+    });
+
+    res.json({ success: true, exists: Boolean(product), product: product || null });
+  } catch (error) {
+    console.error("checkSkuExists:", error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
