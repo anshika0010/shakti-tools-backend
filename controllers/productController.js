@@ -715,28 +715,27 @@ export const deleteProduct = async (req, res) => {
 
 // Top Selling Products 
 // Top Selling Products 
-export const getTopSellingProducts = async (req, res) => {
-  try {
-    const limit = Math.min(50, Number(req.query.limit) || 10);
+// 10 minute ke liye Redis cache — doosri request se seedha Redis se aayega
+const loadTopSelling = (limit) =>
+  getOrSet(keys.section(`topSelling:${limit}`), 600, async () => {
+      // 1) Sirf paid orders ke hisaab se top products
+      const topProducts = await prisma.orderItem.groupBy({
+        by: ["productId"],
+        where: { order: { paymentStatus: "paid" } },
+        _sum: { quantity: true },
+        orderBy: { _sum: { quantity: "desc" } },
+        take: limit * 2,
+      });
 
-    // Sirf un orders ke items count karein jinka payment ho chuka hai
-    const topProducts = await prisma.orderItem.groupBy({
-      by: ["productId"],
-      where: {
-        order: { paymentStatus: "paid" },
-      },
-      _sum: { quantity: true },
-      orderBy: {
-        _sum: { quantity: "desc" },
-      },
-      take: limit * 2,
-    });
+      if (topProducts.length === 0) return [];
 
-    // Product details enrich karein
-    const enriched = await Promise.all(
-      topProducts.map(async (item) => {
-        const product = await prisma.product.findUnique({
-          where: { id: item.productId },
+      const ids = topProducts.map((t) => t.productId);
+
+      // 2) Saare products EK query mein (pehle 20 alag queries thi)
+      //    3) Rating DB mein hi calculate — poore reviews load nahi karne
+      const [products, ratings] = await Promise.all([
+        prisma.product.findMany({
+          where: { id: { in: ids }, status: "active" },
           select: {
             id: true,
             name: true,
@@ -756,38 +755,48 @@ export const getTopSellingProducts = async (req, res) => {
                 image: true,
               },
             },
-            reviews: { select: { rating: true } }, // NAYA
           },
-        });
+        }),
+        prisma.productReview.groupBy({
+          by: ["productId"],
+          where: { productId: { in: ids } },
+          _avg: { rating: true },
+          _count: { _all: true },
+        }),
+      ]);
 
-        if (!product) {
-          return { product: null, totalSold: item._sum.quantity };
-        }
+      const productMap = new Map(products.map((p) => [p.id, p]));
+      const ratingMap = new Map(ratings.map((r) => [r.productId, r]));
 
-        // NAYA — rating calculate karein
-        const reviews = product.reviews || [];
-        const reviewCount = reviews.length;
-        const avgRating = reviewCount > 0
-          ? Math.round((reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount) * 10) / 10
-          : 0;
+      // 4) Bikri wale order mein hi wapas lagao
+      return topProducts
+        .map((item) => {
+          const product = productMap.get(item.productId);
+          if (!product) return null;
 
-        const { reviews: _omit, ...productWithoutReviews } = product; // NAYA — poora reviews array hataएं
+          const r = ratingMap.get(item.productId);
+          return {
+            product: {
+              ...product,
+              avgRating: r?._avg.rating ? Math.round(r._avg.rating * 10) / 10 : 0,
+              reviewCount: r?._count._all || 0,
+            },
+            totalSold: item._sum.quantity,
+          };
+        })
+        .filter(Boolean)
+        .slice(0, limit);
+    });
 
-        return {
-          product: { ...productWithoutReviews, avgRating, reviewCount }, // NAYA
-          totalSold: item._sum.quantity,
-        };
-      })
-    );
-
-    const filtered = enriched
-      .filter((item) => item.product !== null && item.product.status === "active")
-      .slice(0, limit);
+export const getTopSellingProducts = async (req, res) => {
+  try {
+    const limit = Math.min(50, Number(req.query.limit) || 10);
+    const data = await loadTopSelling(limit);
 
     res.json({
       success: true,
-      count: filtered.length,
-      topSellingProducts: filtered,
+      count: data.length,
+      topSellingProducts: data,
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -819,89 +828,97 @@ const fetchInOrder = async (rankedIds) => {
 };
 
 
-const SECTION_TTL = 600; // 10 minute
+const SECTION_TTL = 600;   // 10 minute
+const SECTION_LIMIT = 12;  // home page slider mein kitne products chahiye
 
-const sendSection = async (res, name, query) => {
-  try {
-    // NAYA — query mein reviews bhi include karein (agar pehle se nahi hai)
-    const queryWithReviews = {
-      ...query,
-      include: {
-        ...(query.include || {}),
-        reviews: { select: { rating: true } }, // NAYA
-      },
-    };
+const loadSection = (name, where) =>
+  getOrSet(keys.section(name), SECTION_TTL, async () => {
+      // Sirf utne products jitne slider mein dikhte hain + light include
+      const list = await prisma.product.findMany({
+        where,
+        include: cardInclude,
+        orderBy: { createdAt: "desc" },
+        take: SECTION_LIMIT,
+      });
 
-    const products = await getOrSet(keys.section(name), SECTION_TTL, () =>
-      prisma.product.findMany(queryWithReviews)
-    );
+      // Rating DB mein hi nikalo — saare reviews load nahi karne
+      const ratings = await prisma.productReview.groupBy({
+        by: ["productId"],
+        where: { productId: { in: list.map((p) => p.id) } },
+        _avg: { rating: true },
+        _count: { _all: true },
+      });
+      const ratingMap = new Map(ratings.map((r) => [r.productId, r]));
 
-    // NAYA — har product ke liए rating calculate karein
-    const productsWithRating = products.map((product) => {
-      const reviews = product.reviews || [];
-      const reviewCount = reviews.length;
-      const avgRating = reviewCount > 0
-        ? Math.round((reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount) * 10) / 10
-        : 0;
-
-      const { reviews: _omit, ...productWithoutReviews } = product;
-
-      return {
-        ...productWithoutReviews,
-        avgRating,
-        reviewCount,
-      };
+      return list.map((p) => {
+        const r = ratingMap.get(p.id);
+        return {
+          ...p,
+          avgRating: r?._avg.rating ? Math.round(r._avg.rating * 10) / 10 : 0,
+          reviewCount: r?._count._all || 0,
+        };
+      });
     });
 
-    res.json({ success: true, count: productsWithRating.length, products: productsWithRating });
+const SECTION_WHERE = {
+  recent: { isRecent: true, status: "active" },
+  featured: { isFeatured: true, status: "active" },
+  trending: { isTrending: true, status: "active" },
+  topRated: { isTopRated: true, status: "active" },
+  popular: { isPopular: true, status: "active" },
+  combo: { isCombo: true, status: "active" },
+};
+
+const sendSection = async (res, name, where) => {
+  try {
+    const products = await loadSection(name, where);
+    res.json({ success: true, count: products.length, products });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
 };
 
 // ---------------------------------------------------------------
-// 1. RECENTLY ADDED — sabse naye products
-export const getRecentProducts = (req, res) =>
-  sendSection(res, "recent", {
-    where: { isRecent: true, status: "active" },
-    include: { category: true, variants: true },
-    orderBy: { createdAt: "desc" },
-  });
+// HOME — saare home sections EK request mein (har section apni Redis key se)
+// GET /api/products/home
 // ---------------------------------------------------------------
-// 2. FEATURED — admin ne manually chune hue
-// GET /api/products/featured?limit=10
-// ---------------------------------------------------------------
-export const getFeaturedProducts = (req, res) =>
-  sendSection(res, "featured", {
-    where: { isFeatured: true, status: "active" },
-    include: { category: true, variants: true },
-    orderBy: { createdAt: "desc" },
-  });
+export const getHomeProducts = async (req, res) => {
+  try {
+    const names = Object.keys(SECTION_WHERE);
+    const [topSelling, ...lists] = await Promise.all([
+      loadTopSelling(SECTION_LIMIT),
+      ...names.map((n) => loadSection(n, SECTION_WHERE[n])),
+    ]);
 
-// ---------------------------------------------------------------
-// 3. TRENDING — pichle N din mein sabse zyada bike
+    const sections = Object.fromEntries(names.map((n, i) => [n, lists[i]]));
+    // Top selling ko bhi baaki sections jaisa flat products array bana do
+    sections.topSelling = topSelling.map((t) => ({ ...t.product, totalSold: t.totalSold }));
+
+    res.json({ success: true, sections });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// 1. RECENTLY ADDED
+export const getRecentProducts = (req, res) =>
+  sendSection(res, "recent", { isRecent: true, status: "active" });
+
+// 2. FEATURED — admin ne manually chune hue
+export const getFeaturedProducts = (req, res) =>
+  sendSection(res, "featured", { isFeatured: true, status: "active" });
+
+// 3. TRENDING
 export const getTrendingProducts = (req, res) =>
-  sendSection(res, "trending", {
-    where: { isTrending: true, status: "active" },
-    include: { category: true, variants: true },
-    orderBy: { createdAt: "desc" },
-  });
-// ---------------------------------------------------------------
-// 4. TOP RATED — average rating ke hisaab se
+  sendSection(res, "trending", { isTrending: true, status: "active" });
+
+// 4. TOP RATED
 export const getTopRatedProducts = (req, res) =>
-  sendSection(res, "topRated", {
-    where: { isTopRated: true, status: "active" },
-    include: { category: true, variants: true, reviews: true },
-    orderBy: { createdAt: "desc" },
-  });
-// ---------------------------------------------------------------
-// 5. POPULAR — sabse zyada wishlist + cart mein add hue
+  sendSection(res, "topRated", { isTopRated: true, status: "active" });
+
+// 5. POPULAR
 export const getPopularProducts = (req, res) =>
-  sendSection(res, "popular", {
-    where: { isPopular: true, status: "active" },
-    include: { category: true, variants: true },
-    orderBy: { createdAt: "desc" },
-  });
+  sendSection(res, "popular", { isPopular: true, status: "active" });
 
 
 export const toggleFeatured = async (req, res) => {

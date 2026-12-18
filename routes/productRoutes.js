@@ -18,6 +18,7 @@ import {
   getTrendingProducts,
   getTopRatedProducts,
   getPopularProducts,
+  getHomeProducts,
   toggleFeatured,
   toggleProductSection,
   searchProducts,
@@ -48,6 +49,7 @@ router.post(
 );
 
 router.get("/", getProducts);
+router.get("/home", getHomeProducts);
 router.get("/recent", getRecentProducts);
 router.get("/featured", getFeaturedProducts);
 router.get("/trending", getTrendingProducts);

@@ -3,6 +3,7 @@ dotenv.config();
 
 import express from "express";
 import cors from "cors";
+import compression from "compression";
 import cookieParser from "cookie-parser";
 import { generalLimiter } from "./middleware/rateLimiter.js";
 import productRoutes from "./routes/productRoutes.js";
@@ -30,6 +31,7 @@ import featuredBannerRoutes from "./routes/featuredBannerRoutes.js";
 import pageSeoRoutes from "./routes/pageSeoRoutes.js";
 import offerRoutes from "./routes/offerRoutes.js";
 import contactRoutes from "./routes/contactRoutes.js";
+import businessQuoteRoutes from "./routes/businessQuoteRoutes.js";
 
 
 const app = express();
@@ -51,6 +53,7 @@ app.use(
       "http://192.168.29.59:3001",
       "https://shakti-tools-hardware-1.onrender.com",
       "http://66.116.242.51:3033",
+      "https://sths-admin.onrender.com/login",
     ],
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
@@ -62,6 +65,9 @@ app.use(
   "/api/razorpay/webhook",
   express.raw({ type: "application/json" })
 );
+
+// JSON responses gzip hoke jaayenge — product lists ~70-80% chhoti
+app.use(compression());
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -103,6 +109,7 @@ app.use("/api/featured-banners", featuredBannerRoutes);
 app.use("/api/page-seo", pageSeoRoutes);
 app.use("/api/offers", offerRoutes);
 app.use("/api/contact", contactRoutes);
+app.use("/api/business-quote", businessQuoteRoutes);
 
 
 app.use((err, req, res, next) => {

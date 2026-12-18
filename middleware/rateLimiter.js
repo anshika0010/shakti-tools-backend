@@ -50,3 +50,10 @@ export const contactLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
+export const quoteLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5, // ek IP se max 5 quote requests per hour
+  message: { success: false, message: "Too many quote requests. Please try again later or WhatsApp us." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});

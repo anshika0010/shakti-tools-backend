@@ -530,3 +530,18 @@ model ContactMessage {
   @@index([status])
   @@index([createdAt])
 }
+model BusinessQuote {
+  id        Int      @id @default(autoincrement())
+  need      String
+  name      String
+  company   String?
+  phone     String
+  email     String
+  gstin     String?
+  status    String   @default("new") // new | contacted | quoted | closed
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
