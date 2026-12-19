@@ -545,3 +545,25 @@ model BusinessQuote {
   @@index([status])
   @@index([createdAt])
 }
+
+// Dukaan ki contact info — sirf EK row (id = 1). Admin settings se badalti hai,
+// footer, contact page aur schema teeno yahin se padhte hain.
+model StoreSetting {
+  id            Int      @id @default(1)
+  storeName     String?
+  phone         String?  // "+919899588444" — tel: link aur schema ke liye
+  phoneDisplay  String?  // "+91 98995 88444" — screen par jaisa dikhe
+  whatsapp      String?  // sirf digits, country code ke saath: "919899588444"
+  email         String?
+  streetAddress String?
+  city          String?
+  state         String?  // "DL"
+  postalCode    String?
+  country       String?  // "IN"
+  latitude      Float?
+  longitude     Float?
+  mapUrl        String?  // Google Maps share link
+  openingHours  Json?    // [{ day: "Monday", open: "10:00", close: "19:00", closed: false }, ...]
+  socialLinks   Json?    // { facebook, instagram, youtube, twitter, linkedin }
+  updatedAt     DateTime @updatedAt
+}

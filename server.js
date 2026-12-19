@@ -32,6 +32,7 @@ import pageSeoRoutes from "./routes/pageSeoRoutes.js";
 import offerRoutes from "./routes/offerRoutes.js";
 import contactRoutes from "./routes/contactRoutes.js";
 import businessQuoteRoutes from "./routes/businessQuoteRoutes.js";
+import storeSettingRoutes from "./routes/storeSettingRoutes.js";
 
 
 const app = express();
@@ -109,6 +110,7 @@ app.use("/api/page-seo", pageSeoRoutes);
 app.use("/api/offers", offerRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/business-quote", businessQuoteRoutes);
+app.use("/api/settings", storeSettingRoutes);
 
 
 app.use((err, req, res, next) => {

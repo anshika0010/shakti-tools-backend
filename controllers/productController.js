@@ -386,23 +386,13 @@ export const getProduct = async (req, res) => {
 
     const pricing = getEffectivePricing(product);
 
-    // NAYA — agar safetyInformation khali hai, default warning dein
-    const DEFAULT_SAFETY_WARNING = [
-      "Keep out of reach of children.",
-      "Pregnant or lactating women should consult a healthcare professional before use.",
-    ];
-
-    const safetyInformation =
-      product.safetyInformation && product.safetyInformation.length > 0
-        ? product.safetyInformation
-        : DEFAULT_SAFETY_WARNING;
-
+    // Safety info sirf wahi jo admin ne daali ho — koi default (purane template ka) text nahi
     res.json({
       success: true,
       product: {
         ...product,
         ...pricing,
-        safetyInformation, 
+        safetyInformation: Array.isArray(product.safetyInformation) ? product.safetyInformation : [],
       },
     });
   } catch (error) {
