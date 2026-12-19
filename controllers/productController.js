@@ -368,6 +368,39 @@ export const getAllProductsAdmin = async (req, res) => {
   }
 };
 
+// ---------------------------------------------------------------
+// Purani site ke URLs (/product/{sku}/{name}) -> naya slug, 301 redirect ke liye
+// GET /api/products/by-sku/:sku?name=Old-Product-Name
+// SKU na mile to purane URL ke naam se slug match karne ki koshish (optional ?name=)
+// ---------------------------------------------------------------
+export const getProductSlugBySku = async (req, res) => {
+  try {
+    const sku = String(req.params.sku || "").trim();
+    if (!sku || sku.length > 100) {
+      return res.status(400).json({ success: false, message: "SKU is required" });
+    }
+
+    let product = await prisma.product.findUnique({ where: { sku }, select: { slug: true } });
+
+    if (!product && req.query.name) {
+      let name = String(req.query.name).slice(0, 300);
+      try { name = decodeURIComponent(name); } catch { /* jaisa hai waisa */ }
+      const slug = toSlug(name);
+      if (slug) {
+        product = await prisma.product.findUnique({ where: { slug }, select: { slug: true } });
+      }
+    }
+
+    if (!product) {
+      return res.status(404).json({ success: false, message: "Product not found" });
+    }
+
+    res.json({ success: true, slug: product.slug });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 export const getProduct = async (req, res) => {
   try {
     const product = await prisma.product.findFirst({

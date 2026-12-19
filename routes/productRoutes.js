@@ -19,6 +19,7 @@ import {
   getTopRatedProducts,
   getPopularProducts,
   getHomeProducts,
+  getProductSlugBySku,
   toggleFeatured,
   toggleProductSection,
   searchProducts,
@@ -50,6 +51,7 @@ router.post(
 
 router.get("/", getProducts);
 router.get("/home", getHomeProducts);
+router.get("/by-sku/:sku", getProductSlugBySku); // purane URLs ke 301 redirect ke liye
 router.get("/recent", getRecentProducts);
 router.get("/featured", getFeaturedProducts);
 router.get("/trending", getTrendingProducts);
