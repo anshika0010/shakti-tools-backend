@@ -299,6 +299,13 @@ const payuCallback = async (req, res) => {
 
     const result = await settleWithPayu(order);
     if (result.status === "success") return goTo("success");
+
+    // Customer ne PayU page par khud cancel kiya: seedha shop page (wahan "Payment cancelled" dikhta hai)
+    const cancelled =
+      String(body.unmappedstatus || "").toLowerCase() === "usercancelled" ||
+      /cancel/i.test(String(body.field9 || body.error_Message || ""));
+    if (cancelled) return res.redirect(303, `${front}/shop?payment=cancelled`);
+
     if (result.status === "pending") return goTo("pending");
     return goTo("failed");
   } catch (error) {
