@@ -1,7 +1,7 @@
-// controllers/paymentController.js
-import crypto from "crypto";
-import razorpay from "../config/razorpay.js";
+// controllers/paymentController.js — PayU
 import prisma from "../prisma/client.js";
+import * as payu from "../services/payu.js";
+import { calculateOrderCharges } from "../utils/orderPricing.js";
 import { recalculateAndFetchCart } from "../utils/cartHelpers.js";
 import { validateCoupon } from "../utils/cartHelpers.js";
 
@@ -11,11 +11,26 @@ const generateOrderNumber = () => {
   return `ORD${timestamp}${random}`;
 };
 
-// Step A — Checkout click hote hi: Razorpay order + DB order (pending) dono bante hain
-const COD_ADVANCE_PERCENTAGE = 17;
-const COD_EXTRA_CHARGE = 49;
+// Step A — Checkout click: DB order (pending) banta hai aur PayU payment page ke form fields milte hain.
+// Browser ye form PayU ko POST karta hai; PayU payment ke baad /api/payu/success ya /failure par bhejta hai.
+// Delivery charge / prepaid discount / COD ke rules: utils/orderPricing.js
 
-export const createRazorpayOrder = async (req, res) => {
+// PayU form: txnid = order.payuTxnId (pehli baar orderNumber), amount = jo abhi online dena hai (COD par advance)
+async function payuFormFor(order, user, address) {
+  const productinfo = `Order ${order.orderNumber}`;
+  return payu.buildPaymentForm({
+    txnid: order.payuTxnId || order.orderNumber,
+    amount: order.advanceAmount,
+    productinfo,
+    firstname: (address.fullName || user.name || "Customer").split(/\s+/)[0],
+    // PayU email maangta hai; customer ka na ho to dukaan ka
+    email: user.email || process.env.CONTACT_NOTIFY_EMAIL || process.env.EMAIL_FROM || "",
+    phone: address.mobile || user.phone || "",
+    udf1: String(order.id),
+  });
+}
+
+export const createPaymentOrder = async (req, res) => {
   try {
     const { addressId, paymentMethod } = req.body;
     const userId = req.user.id;
@@ -62,30 +77,19 @@ export const createRazorpayOrder = async (req, res) => {
 }, 0);
 
     const discountAmount = Number(freshCart.discountAmount) || 0; 
-    const isCOD = paymentMethod === "COD";
+    const { isCOD, deliveryCharge: shippingCost, prepaidDiscount, totalAmount, advanceAmount, remainingAmount } =
+      calculateOrderCharges({ subtotal, couponDiscount: discountAmount, paymentMethod });
 
-    const shippingCost = isCOD ? COD_EXTRA_CHARGE : 0;
-    const totalAmount = subtotal + shippingCost - discountAmount;
-
-    const advanceAmount = isCOD
-      ? Math.round((totalAmount * COD_ADVANCE_PERCENTAGE) / 100 * 100) / 100
-      : totalAmount;
-    const remainingAmount = isCOD ? Math.round((totalAmount - advanceAmount) * 100) / 100 : 0;
-
-    if (advanceAmount <= 0) {
+    if (totalAmount <= 0) {
       return res.status(400).json({ success: false, message: "Invalid order amount" });
     }
 
-    const razorpayOrder = await razorpay.orders.create({
-      amount: Math.round(advanceAmount * 100),
-      currency: "INR",
-      receipt: `rcpt_${Date.now()}`,
-    });
+    const orderNumber = generateOrderNumber();
 
     const dbOrder = await prisma.$transaction(async (tx) => {
       const newOrder = await tx.order.create({
         data: {
-          orderNumber: generateOrderNumber(),
+          orderNumber,
           userId,
           addressId: address.id,
           source: "cart",
@@ -103,13 +107,14 @@ export const createRazorpayOrder = async (req, res) => {
           shippingCost,
           couponCode: freshCart.couponCode || null, // NAYA — fresh coupon
           discountAmount,
+          prepaidDiscount,
           totalAmount,
           advanceAmount,
           remainingAmount,
-          paymentMethod: isCOD ? "COD" : "Razorpay",
+          paymentMethod: isCOD ? "COD" : "PayU",
           paymentStatus: "pending",
           status: "pending",
-          razorpayOrderId: razorpayOrder.id,
+          payuTxnId: isCOD ? null : orderNumber,
         },
       });
 
@@ -131,142 +136,211 @@ export const createRazorpayOrder = async (req, res) => {
       return newOrder;
     });
 
+    // COD: koi online payment nahi — order abhi confirm (stock, coupon, cart)
+    if (isCOD) await confirmOrder(dbOrder.id);
+
     res.json({
       success: true,
-      razorpayOrderId: razorpayOrder.id,
-      amount: razorpayOrder.amount,
-      currency: razorpayOrder.currency,
-      key: process.env.RAZORPAY_KEY_ID,
+      payu: isCOD ? null : await payuFormFor(dbOrder, req.user, address),
       addressId,
       orderNumber: dbOrder.orderNumber,
       isCOD,
       subtotal,
-      codCharge: shippingCost,
+      deliveryCharge: shippingCost,
+      prepaidDiscount,
       totalAmount,
       advanceAmount,
       remainingAmount,
     });
   } catch (error) {
-    console.error("createRazorpayOrder:", error?.error ?? error);
-    res.status(500).json({ success: false, message: "Payment could not be started. Please try again." , debug: error?.error || error?.message || String(error),});
+    console.error("createPaymentOrder:", error);
+    res.status(500).json({ success: false, message: "Payment could not be started. Please try again." });
   }
 };
 
-// Step B — Payment Verify Karein — WAHI order UPDATE hoga, naya nahi banega
-export const verifyPaymentAndPlaceOrder = async (req, res) => {
-  try {
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+// Step B — Order confirm: stock kam, coupon count, cart khaali.
+// Prepaid: PayU payment ke baad (paymentStatus "paid"). COD: order banate hi (payment delivery par, "pending").
+// Do baar call ho (PayU redirect + status check) to bhi sirf ek baar chalta hai.
+async function confirmOrder(orderId, { mihpayid } = {}) {
+  const order = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
+  if (!order) return false;
+  const isCOD = order.paymentMethod === "COD";
 
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      return res.status(400).json({ success: false, message: "Payment details missing" });
-    }
-
-    const body = `${razorpay_order_id}|${razorpay_payment_id}`;
-    const expectedSignature = crypto
-      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-      .update(body)
-      .digest("hex");
-
-    const signatureValid =
-      expectedSignature.length === razorpay_signature.length &&
-      crypto.timingSafeEqual(Buffer.from(expectedSignature), Buffer.from(razorpay_signature));
-
-    if (!signatureValid) {
-      return res.status(400).json({ success: false, message: "Payment verification failed. Invalid signature." });
-    }
-
-    const userId = req.user.id;
-
-    const existingOrder = await prisma.order.findUnique({
-      where: { razorpayOrderId: razorpay_order_id },
-      include: { items: true, address: true },
+  return prisma.$transaction(async (tx) => {
+    // Sirf abhi tak confirm na hua order — dusri request ko count 0 milega
+    const claimed = await tx.order.updateMany({
+      where: isCOD
+        ? { id: order.id, status: "pending" }
+        : { id: order.id, paymentStatus: { in: ["pending", "failed"] } },
+      data: isCOD
+        ? { status: "confirmed" }
+        : { paymentStatus: "paid", status: "confirmed", payuPaymentId: mihpayid || null },
     });
+    if (claimed.count === 0) return false;
 
-    if (!existingOrder || existingOrder.userId !== userId) {
-      return res.status(404).json({ success: false, message: "Order not found" });
-    }
-
-    // NAYA — "already paid" check ab dono status ke liye
-    if (existingOrder.paymentStatus === "paid" || existingOrder.paymentStatus === "partial_paid") {
-      return res.status(200).json({ success: true, message: "Order already placed", order: existingOrder });
-    }
-
-    const payment = await razorpay.payments.fetch(razorpay_payment_id);
-
-    if (payment.order_id !== razorpay_order_id) {
-      return res.status(400).json({ success: false, message: "Payment does not belong to this order" });
-    }
-
-    if (payment.status !== "captured") {
-      return res.status(400).json({ success: false, message: `Payment not captured yet (status: ${payment.status})` });
-    }
-
-    // NAYA — totalAmount ki jagah advanceAmount se match karein
-    const expectedPaise = Math.round(Number(existingOrder.advanceAmount) * 100);
-    if (payment.amount !== expectedPaise) {
-      console.error("AMOUNT MISMATCH", { userId, paid: payment.amount, expected: expectedPaise, razorpay_payment_id });
-      return res.status(400).json({ success: false, message: "Payment amount mismatch. Please contact support." });
-    }
-
-    const order = await prisma.$transaction(async (tx) => {
-      for (const item of existingOrder.items) {
-        const updated = await tx.productVariant.updateMany({
-          where: { id: item.variantId, stockQuantity: { gte: item.quantity } },
-          data: { stockQuantity: { decrement: item.quantity } },
-        });
-        if (updated.count === 0) {
-          throw new Error(`OUT_OF_STOCK:${item.productName}`);
-        }
-      }
-
-      const updatedOrder = await tx.order.update({
-        where: { id: existingOrder.id },
-        data: {
-          // NAYA — COD hai to partial_paid, warna poora paid
-          paymentStatus: existingOrder.paymentMethod === "COD" ? "partial_paid" : "paid",
-          status: "confirmed",
-          razorpayPaymentId: razorpay_payment_id,
-        },
+    for (const item of order.items) {
+      if (!item.variantId) continue;
+      const updated = await tx.productVariant.updateMany({
+        where: { id: item.variantId, stockQuantity: { gte: item.quantity } },
+        data: { stockQuantity: { decrement: item.quantity } },
       });
-
-      if (existingOrder.couponCode) {
-        await tx.coupon.updateMany({
-          where: { code: existingOrder.couponCode },
-          data: { usedCount: { increment: 1 } },
-        });
+      // Paisa aa chuka hai — order cancel nahi karte, admin ko pata chale
+      if (updated.count === 0) {
+        console.error("OVERSOLD after payment", { order: order.orderNumber, item: item.productName, qty: item.quantity });
       }
-
-      if (existingOrder.source === "cart") {
-        const cart = await tx.cart.findUnique({ where: { userId } });
-        if (cart) {
-          await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
-          await tx.cart.update({
-            where: { id: cart.id },
-            data: { totalAmount: 0, couponCode: null, discountAmount: 0, finalAmount: 0 },
-          });
-        }
-      }
-
-      return updatedOrder;
-    });
-
-    const fullOrder = await prisma.order.findUnique({
-      where: { id: order.id },
-      include: { items: true, address: true },
-    });
-
-    res.status(201).json({ success: true, message: "Payment verified and order placed successfully", order: fullOrder });
-  } catch (error) {
-    console.error("verifyPaymentAndPlaceOrder:", error);
-
-    if (error?.message?.startsWith("OUT_OF_STOCK:")) {
-      return res.status(409).json({ success: false, message: `${error.message.replace("OUT_OF_STOCK:", "")} is out of stock` });
     }
 
-    res.status(500).json({
-      success: false,
-      message: `Order could not be completed. Payment ID: ${req.body?.razorpay_payment_id} — please contact support.`,
+    if (order.couponCode) {
+      await tx.coupon.updateMany({
+        where: { code: order.couponCode },
+        data: { usedCount: { increment: 1 } },
+      });
+    }
+
+    if (order.source === "cart") {
+      const cart = await tx.cart.findUnique({ where: { userId: order.userId } });
+      if (cart) {
+        await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
+        await tx.cart.update({
+          where: { id: cart.id },
+          data: { totalAmount: 0, couponCode: null, discountAmount: 0, finalAmount: 0 },
+        });
+      }
+    }
+    return true;
+  });
+}
+
+// PayU se status lekar order update (callback, status page aur sync — sab yahi use karte hain)
+async function settleWithPayu(order) {
+  if (["paid", "partial_paid"].includes(order.paymentStatus)) return { status: "success", already: true };
+
+  const p = await payu.verifyPayment(order.payuTxnId || order.orderNumber);
+  if (!p) return { status: "not_found" };
+
+  if (p.status === "success") {
+    // Amount check — jitna maanga tha utna hi aaya ho
+    if (Math.abs(p.amount - Number(order.advanceAmount)) > 0.01) {
+      console.error("PAYU AMOUNT MISMATCH", { order: order.orderNumber, paid: p.amount, expected: Number(order.advanceAmount) });
+      return { status: "amount_mismatch" };
+    }
+    await confirmOrder(order.id, { mihpayid: p.mihpayid });
+    return { status: "success", mihpayid: p.mihpayid };
+  }
+
+  if (p.status === "failure" && order.paymentStatus === "pending") {
+    await prisma.order.update({ where: { id: order.id }, data: { paymentStatus: "failed" } });
+  }
+  return { status: p.status };
+}
+
+const ORDER_WITH_ITEMS = { items: true };
+
+// PayU yahan POST karta hai (surl / furl) — form-urlencoded body
+// Hash check -> PayU verify API -> order confirm -> customer ko site ke result page par bhejo
+const payuCallback = async (req, res) => {
+  const body = req.body || {};
+  const txnid = String(body.txnid || "");
+  const front = payu.frontendUrl();
+  const goTo = (status) =>
+    res.redirect(303, `${front}/payment/result?status=${status}&order=${encodeURIComponent(txnid)}`);
+
+  try {
+    if (!txnid || !payu.verifyResponseHash(body)) {
+      console.error("PayU callback: invalid hash", { txnid, status: body.status });
+      return goTo("failed");
+    }
+
+    const order = await prisma.order.findUnique({ where: { payuTxnId: txnid }, include: ORDER_WITH_ITEMS });
+    if (!order) return goTo("failed");
+
+    const result = await settleWithPayu(order);
+    if (result.status === "success") return goTo("success");
+    if (result.status === "pending") return goTo("pending");
+    return goTo("failed");
+  } catch (error) {
+    console.error("payuCallback:", error.message);
+    // Status page khud PayU se dobara check kar lega
+    return goTo("pending");
+  }
+};
+
+export const payuSuccess = payuCallback;
+export const payuFailure = payuCallback;
+
+// GET /api/payment/status/:orderNumber — result page ke liye (customer ka apna order)
+// Order abhi pending ho to PayU se dobara check karta hai
+export const getPaymentStatus = async (req, res) => {
+  try {
+    let order = await prisma.order.findFirst({
+      where: { orderNumber: String(req.params.orderNumber), userId: req.user.id },
+      include: ORDER_WITH_ITEMS,
     });
+    if (!order) return res.status(404).json({ success: false, message: "Order not found" });
+
+    if (order.paymentStatus === "pending" && order.payuTxnId) {
+      try {
+        await settleWithPayu(order);
+        order = await prisma.order.findUnique({ where: { id: order.id }, include: ORDER_WITH_ITEMS });
+      } catch (error) {
+        console.error("getPaymentStatus verify:", error.message);
+      }
+    }
+
+    res.json({
+      success: true,
+      order: {
+        id: order.id,
+        orderNumber: order.orderNumber,
+        status: order.status,
+        paymentStatus: order.paymentStatus,
+        paymentMethod: order.paymentMethod,
+        source: order.source,
+        totalAmount: order.totalAmount,
+        advanceAmount: order.advanceAmount,
+        remainingAmount: order.remainingAmount,
+        payuPaymentId: order.payuPaymentId,
+        itemCount: order.items.length,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// POST /api/payment/retry/:orderNumber — failed/pending order ka payment dobara (naya PayU form)
+export const retryPayment = async (req, res) => {
+  try {
+    const order = await prisma.order.findFirst({
+      where: { orderNumber: String(req.params.orderNumber), userId: req.user.id },
+      include: { address: true, items: true },
+    });
+    if (!order) return res.status(404).json({ success: false, message: "Order not found" });
+    if (order.paymentMethod === "COD" || !["pending", "failed"].includes(order.paymentStatus) || order.status === "cancelled") {
+      return res.status(400).json({ success: false, message: "This order cannot be paid again" });
+    }
+
+    // Pehle wala try kahin success to nahi ho gaya?
+    const check = await settleWithPayu(order).catch(() => null);
+    if (check?.status === "success") {
+      return res.status(400).json({ success: false, message: "This order is already paid" });
+    }
+
+    // PayU ek txnid dobara nahi leta — naya txnid
+    const txnid = `${order.orderNumber}R${Date.now().toString().slice(-5)}`.slice(0, 25);
+    const updated = await prisma.order.update({
+      where: { id: order.id },
+      data: { payuTxnId: txnid, paymentStatus: "pending" },
+    });
+
+    const address = order.address || {
+      fullName: order.shippingFullName,
+      mobile: order.shippingMobile,
+    };
+    res.json({ success: true, payu: await payuFormFor(updated, req.user, address) });
+  } catch (error) {
+    console.error("retryPayment:", error.message);
+    res.status(500).json({ success: false, message: "Payment could not be started. Please try again." });
   }
 };
 
@@ -333,34 +407,19 @@ export const buyNow = async (req, res) => {
       }
     }
 
-    const isCOD = paymentMethod === "COD";
-    const shippingCost = isCOD ? COD_EXTRA_CHARGE : 0;
-
-    const totalAmount = subtotal + shippingCost - discountAmount; // NAYA — discount subtract kiya
+    const { isCOD, deliveryCharge: shippingCost, prepaidDiscount, totalAmount, advanceAmount, remainingAmount } =
+      calculateOrderCharges({ subtotal, couponDiscount: discountAmount, paymentMethod });
 
     if (totalAmount <= 0) {
       return res.status(400).json({ success: false, message: "Invalid order amount" });
     }
 
-    const advanceAmount = isCOD
-      ? Math.round((totalAmount * COD_ADVANCE_PERCENTAGE) / 100 * 100) / 100
-      : totalAmount;
-    const remainingAmount = isCOD ? Math.round((totalAmount - advanceAmount) * 100) / 100 : 0;
-
-    if (advanceAmount <= 0) {
-      return res.status(400).json({ success: false, message: "Invalid order amount" });
-    }
-
-    const razorpayOrder = await razorpay.orders.create({
-      amount: Math.round(advanceAmount * 100),
-      currency: "INR",
-      receipt: `rcpt_buynow_${Date.now()}`,
-    });
+    const orderNumber = generateOrderNumber();
 
     const dbOrder = await prisma.$transaction(async (tx) => {
       const newOrder = await tx.order.create({
         data: {
-          orderNumber: generateOrderNumber(),
+          orderNumber,
           userId,
           addressId: address.id,
           source: "buy_now",
@@ -378,13 +437,14 @@ export const buyNow = async (req, res) => {
           shippingCost,
           couponCode: appliedCouponCode, // NAYA
           discountAmount, // NAYA
+          prepaidDiscount,
           totalAmount,
           advanceAmount,
           remainingAmount,
-          paymentMethod: isCOD ? "COD" : "Razorpay",
+          paymentMethod: isCOD ? "COD" : "PayU",
           paymentStatus: "pending",
           status: "pending",
-          razorpayOrderId: razorpayOrder.id,
+          payuTxnId: isCOD ? null : orderNumber,
         },
       });
 
@@ -401,28 +461,21 @@ export const buyNow = async (req, res) => {
         },
       });
 
-      // NAYA — coupon usage count badhaएं
-      if (appliedCouponCode) {
-        await tx.coupon.updateMany({
-          where: { code: appliedCouponCode },
-          data: { usedCount: { increment: 1 } },
-        });
-      }
-
+      // Coupon usage order confirm hone par badhta hai (confirmOrder)
       return newOrder;
     });
 
+    if (isCOD) await confirmOrder(dbOrder.id);
+
     res.json({
       success: true,
-      razorpayOrderId: razorpayOrder.id,
-      amount: razorpayOrder.amount,
-      currency: razorpayOrder.currency,
-      key: process.env.RAZORPAY_KEY_ID,
+      payu: isCOD ? null : await payuFormFor(dbOrder, req.user, address),
       orderNumber: dbOrder.orderNumber,
       addressId,
       isCOD,
       subtotal,
-      codCharge: shippingCost,
+      deliveryCharge: shippingCost,
+      prepaidDiscount,
       discountAmount, // NAYA
       couponCode: appliedCouponCode, // NAYA
       totalAmount,
@@ -430,213 +483,66 @@ export const buyNow = async (req, res) => {
       remainingAmount,
     });
   } catch (error) {
-    console.error("buyNow:", error?.error ?? error);
+    console.error("buyNow:", error);
     res.status(500).json({ success: false, message: "Payment could not be started. Please try again." });
   }
 };
 
-// Webhook — background confirmation
-export const razorpayWebhook = async (req, res) => {
-  try {
-    const webhookSignature = req.headers["x-razorpay-signature"];
-    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
-
-    // NAYA — req.body ab raw Buffer hai, seedha usी pe HMAC calculate karein
-    const expectedSignature = crypto
-      .createHmac("sha256", webhookSecret)
-      .update(req.body)
-      .digest("hex");
-
-    if (expectedSignature !== webhookSignature) {
-      return res.status(400).json({ success: false, message: "Invalid webhook signature" });
-    }
-
-    // NAYA — signature verify hone ke baad, manually JSON parse karein
-    const payload = JSON.parse(req.body.toString());
-    const event = payload.event;
-
-    if (event === "payment.captured") {
-      const payment = payload.payload.payment.entity;
-      const order = await prisma.order.findFirst({ where: { razorpayOrderId: payment.order_id } });
-
-      if (order && order.paymentStatus !== "paid") {
-        await prisma.order.update({
-          where: { id: order.id },
-          data: { paymentStatus: "paid", status: "confirmed", razorpayPaymentId: payment.id },
-        });
-      }
-    }
-
-    if (event === "payment.failed") {
-      const payment = payload.payload.payment.entity;
-      const order = await prisma.order.findFirst({ where: { razorpayOrderId: payment.order_id } });
-
-      if (order && order.paymentStatus !== "paid") {
-        await prisma.order.update({
-          where: { id: order.id },
-          data: { paymentStatus: "failed" },
-        });
-      }
-    }
-
-    res.status(200).json({ received: true });
-  } catch (error) {
-    console.error("razorpayWebhook error:", error);
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-export const checkRazorpayOrder = async (req, res) => {
-  try {
-    const { orderId } = req.params;
-    if (!orderId) {
-      return res.status(400).json({ success: false, message: "Razorpay Order ID is required" });
-    }
-
-    const order = await razorpay.orders.fetch(orderId);
-
-    return res.status(200).json({
-      success: true,
-      order: {
-        id: order.id,
-        status: order.status,
-        attempts: order.attempts,
-        amount: order.amount,
-        amount_paid: order.amount_paid,
-        amount_due: order.amount_due,
-        currency: order.currency,
-      },
-    });
-  } catch (error) {
-    console.error("CHECK RAZORPAY ORDER ERROR:", error?.error ?? error);
-    return res.status(500).json({ success: false, message: "Unable to fetch Razorpay order status" });
-  }
-};
-
-// controllers/paymentController.js mein add karein
+// POST /api/payment/sync/:orderId (admin) — ek order ka payment PayU se check
 export const syncOrderStatus = async (req, res) => {
   try {
-    const { orderId } = req.params; // apna internal Order.id
-
     const order = await prisma.order.findUnique({
-      where: { id: parseInt(orderId) },
-      include: { items: true },
+      where: { id: parseInt(req.params.orderId) },
+      include: ORDER_WITH_ITEMS,
     });
-
-    if (!order) {
-      return res.status(404).json({ success: false, message: "Order not found" });
-    }
-
-    if (order.paymentStatus === "paid") {
+    if (!order) return res.status(404).json({ success: false, message: "Order not found" });
+    if (["paid", "partial_paid"].includes(order.paymentStatus)) {
       return res.json({ success: true, message: "Already paid", order });
     }
-
-    if (!order.razorpayOrderId) {
-      return res.status(400).json({ success: false, message: "No Razorpay order linked" });
+    if (!order.payuTxnId) {
+      return res.status(400).json({ success: false, message: "No PayU transaction linked" });
     }
 
-    // Razorpay se actual payment status fetch karein
-    const razorpayOrder = await razorpay.orders.fetch(order.razorpayOrderId);
-    const payments = await razorpay.orders.fetchPayments(order.razorpayOrderId);
-
-    const capturedPayment = payments.items.find((p) => p.status === "captured");
-
-    if (!capturedPayment) {
-      return res.json({
-        success: true,
-        message: "No captured payment found on Razorpay for this order",
-        razorpayStatus: razorpayOrder.status,
-      });
-    }
-
-    // Payment mil gaya — order ko confirm karein aur stock kam karein
-    const updatedOrder = await prisma.$transaction(async (tx) => {
-      for (const item of order.items) {
-        if (item.variantId) {
-          await tx.productVariant.updateMany({
-            where: { id: item.variantId, stockQuantity: { gte: item.quantity } },
-            data: { stockQuantity: { decrement: item.quantity } },
-          });
-        }
-      }
-
-      return tx.order.update({
-        where: { id: order.id },
-        data: {
-          paymentStatus: "paid",
-          status: "confirmed",
-          razorpayPaymentId: capturedPayment.id,
-        },
-      });
+    const result = await settleWithPayu(order);
+    const updated = await prisma.order.findUnique({ where: { id: order.id } });
+    res.json({
+      success: true,
+      message: result.status === "success" ? "Order synced and confirmed" : `PayU status: ${result.status}`,
+      payuStatus: result.status,
+      order: updated,
     });
-
-    res.json({ success: true, message: "Order synced and confirmed", order: updatedOrder });
   } catch (error) {
-    console.error("syncOrderStatus:", error);
+    console.error("syncOrderStatus:", error.message);
     res.status(500).json({ success: false, message: error.message });
   }
 };
 
-
-// Bulk Sync — saare pending orders ko Razorpay se check karke update karta hai
+// POST /api/payment/sync-all-pending (admin) — saare pending PayU orders ek saath check
 export const syncAllPendingOrders = async (req, res) => {
   try {
     const pendingOrders = await prisma.order.findMany({
-      where: {
-        paymentStatus: "pending",
-        razorpayOrderId: { not: null },
-      },
-      include: { items: true },
+      where: { paymentStatus: "pending", payuTxnId: { not: null }, status: { not: "cancelled" } },
+      include: ORDER_WITH_ITEMS,
+      orderBy: { createdAt: "desc" },
+      take: 100,
     });
 
-    const results = {
-      total: pendingOrders.length,
-      updated: [],
-      stillPending: [],
-      errors: [],
-    };
+    const results = { total: pendingOrders.length, updated: [], stillPending: [], failed: [], errors: [] };
 
     for (const order of pendingOrders) {
       try {
-        const payments = await razorpay.orders.fetchPayments(order.razorpayOrderId);
-        const capturedPayment = payments.items.find((p) => p.status === "captured");
-
-        if (!capturedPayment) {
-          results.stillPending.push(order.orderNumber);
-          continue;
-        }
-
-        // Payment mil gaya — order confirm karein
-        await prisma.$transaction(async (tx) => {
-          for (const item of order.items) {
-            if (item.variantId) {
-              await tx.productVariant.updateMany({
-                where: { id: item.variantId, stockQuantity: { gte: item.quantity } },
-                data: { stockQuantity: { decrement: item.quantity } },
-              });
-            }
-          }
-
-          await tx.order.update({
-            where: { id: order.id },
-            data: {
-              paymentStatus: "paid",
-              status: "confirmed",
-              razorpayPaymentId: capturedPayment.id,
-            },
-          });
-        });
-
-        results.updated.push(order.orderNumber);
+        const r = await settleWithPayu(order);
+        if (r.status === "success") results.updated.push(order.orderNumber);
+        else if (r.status === "failure") results.failed.push(order.orderNumber);
+        else results.stillPending.push(order.orderNumber);
       } catch (err) {
-        console.error(`Sync error for order ${order.orderNumber}:`, err.message);
         results.errors.push({ orderNumber: order.orderNumber, error: err.message });
       }
     }
 
     res.json({ success: true, message: "Sync complete", results });
   } catch (error) {
-    console.error("syncAllPendingOrders:", error);
+    console.error("syncAllPendingOrders:", error.message);
     res.status(500).json({ success: false, message: error.message });
   }
 };

@@ -20,8 +20,8 @@ import couponRoutes from "./routes/coupon.js"
 import dashboardRoutes from "./routes/dashboardRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
-import webhookRoutes from "./routes/webhookRoutes.js";
-import velocityRoutes from "./routes/velocityRoutes.js";
+import payuRoutes from "./routes/payuRoutes.js";
+import shippingRoutes from "./routes/shippingRoutes.js";
 import bannerRoutes from "./routes/bannerRoutes.js";
 import attributeRoutes from "./routes/attributeRoutes.js";
 import brandRoutes from "./routes/brandRoutes.js";
@@ -61,10 +61,6 @@ app.use(
   })
 );
 
-app.use(
-  "/api/razorpay/webhook",
-  express.raw({ type: "application/json" })
-);
 
 // JSON responses gzip hoke jaayenge — product lists ~70-80% chhoti
 app.use(compression());
@@ -98,9 +94,9 @@ app.use("/api/upload", uploadRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/payment", paymentRoutes);
-app.use("/api/razorpay", webhookRoutes);
+app.use("/api/payu", payuRoutes); // PayU success/failure callback
 app.use("/api/dashboard/users", userRoutes);
-app.use("/api/velocity", velocityRoutes);
+app.use("/api/shipping", shippingRoutes); // Shiprocket
 app.use("/api/attributes", attributeRoutes);
 app.use("/api/brands", brandRoutes);
 app.use("/api/blogs", blogRoutes);

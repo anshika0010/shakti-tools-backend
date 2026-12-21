@@ -237,6 +237,7 @@ model Order {
   shippingCost   Decimal @default(0)
   couponCode     String?
   discountAmount Decimal @default(0)
+  prepaidDiscount Decimal @default(0) // online payment par ₹30 extra discount
   totalAmount    Decimal
 
   advanceAmount   Decimal @default(0)
@@ -244,16 +245,29 @@ model Order {
 
   paymentMethod     String  @default("COD")
   paymentStatus     String  @default("pending")
-  razorpayOrderId   String? @unique
+  razorpayOrderId   String? @unique // purane Razorpay orders ke liye (ab use nahi hota)
   razorpayPaymentId String? @unique
+  payuTxnId         String? @unique // PayU txnid (= orderNumber)
+  payuPaymentId     String? @unique // PayU mihpayid
+  payuRefundId      String?
   status            String  @default("pending")
 
-  velocityOrderId    String?
-  velocityShipmentId String?
-  awbCode            String?
-  courierName        String?
-  labelUrl           String?
-  shipmentStatus     String? @default("not_shipped")
+  // Shiprocket shipping
+  shiprocketOrderId    String?   @map("velocityOrderId")    // purana column naam, live DB safe
+  shiprocketShipmentId String?   @map("velocityShipmentId")
+  awbCode              String?
+  courierId            Int?
+  courierName          String?
+  shippingCharge       Decimal?  // Shiprocket ka courier charge (hamara kharcha)
+  labelUrl             String?
+  manifestUrl          String?
+  invoiceUrl           String?
+  pickupScheduledAt    DateTime?
+  pickupTokenNumber    String?
+  trackingUrl          String?
+  expectedDeliveryAt   DateTime?
+  shipmentStatus       String?   @default("not_shipped")
+  shipmentError        String?   // aakhri fail hua step, admin ko dikhane ke liye
 
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
@@ -262,6 +276,7 @@ model Order {
   @@index([userId, createdAt])
   @@index([status])
   @@index([couponCode])
+  @@index([awbCode])
 }
 
 model OrderItem {

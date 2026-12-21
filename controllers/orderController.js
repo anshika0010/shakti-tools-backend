@@ -1,14 +1,22 @@
 import prisma from "../prisma/client.js";
-import razorpay from "../config/razorpay.js";
+import { refundPayment } from "../services/payu.js";
+import { calculateOrderCharges } from "../utils/orderPricing.js";
 
 
 // Order ka status + shipmentStatus dekh kar user-friendly display stage decide karta hai
+// Shiprocket shipment statuses (shippingController normalizeShipmentStatus dekho)
+const READY_TO_SHIP = ["order_created", "awb_generated", "pickup_scheduled", "ready_for_pickup"];
+const ON_THE_WAY = [
+  "picked_up", "in_transit", "reached_at_destination_hub", "reached_destination_hub",
+  "out_for_delivery", "undelivered", "delayed", "misrouted", "in_flight",
+];
+
 function getDisplayStage(order) {
   if (order.status === "cancelled") return "cancelled";
   if (order.status === "delivered") return "delivered";
   if (order.shipmentStatus === "cancelled") return "confirmed";
-  if (["in_transit", "out_for_delivery"].includes(order.shipmentStatus)) return "on_the_way";
-  if (["awb_generated", "ready_for_pickup", "order_created"].includes(order.shipmentStatus)) return "ready_to_ship";
+  if (ON_THE_WAY.includes(order.shipmentStatus)) return "on_the_way";
+  if (READY_TO_SHIP.includes(order.shipmentStatus)) return "ready_to_ship";
   if (order.status === "confirmed") return "confirmed";
   if (order.paymentStatus === "paid") return "confirmed";
    if (order.status === "pending") return "pending"; 
@@ -23,7 +31,7 @@ const generateOrderNumber = () => {
   return `ORD${timestamp}${random}`;
 };
 
-const COD_EXTRA_CHARGE = 49; 
+// Delivery charge / prepaid discount: utils/orderPricing.js
 
 // Place Order — Cart se Order banata hai
 export const placeOrder = async (req, res) => {
@@ -67,11 +75,12 @@ export const placeOrder = async (req, res) => {
     const freshCart = await recalculateAndFetchCart(cart.id);
     const subtotal = freshCart.items.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
 
-    const isCOD = (paymentMethod || "COD") === "COD";
-    const shippingCost = isCOD ? COD_EXTRA_CHARGE : 0;
+    // Ye route bina online payment ke order banata hai — isliye hamesha COD
+    // (online payment wala flow: /api/payment/create-order)
     const discountAmount = Number(freshCart.discountAmount) || 0; // NAYA — fresh discount
     const couponCode = freshCart.couponCode || null; // NAYA — fresh coupon (agar invalid ho gaya to yahan null hi hoga)
-    const totalAmount = subtotal + shippingCost - discountAmount;
+    const { deliveryCharge: shippingCost, totalAmount, remainingAmount } =
+      calculateOrderCharges({ subtotal, couponDiscount: discountAmount, paymentMethod: "COD" });
 
     const order = await prisma.$transaction(async (tx) => {
       const newOrder = await tx.order.create({
@@ -94,9 +103,10 @@ export const placeOrder = async (req, res) => {
           couponCode,
           discountAmount,
           totalAmount,
-          paymentMethod: isCOD ? "COD" : (paymentMethod || "COD"),
+          remainingAmount,
+          paymentMethod: "COD",
           paymentStatus: "pending",
-          status: "pending",
+          status: "confirmed", // COD: koi advance nahi, stock neeche abhi kam hota hai
         },
       });
 
@@ -258,22 +268,23 @@ export const cancelOrder = async (req, res) => {
       });
     }
 
-    // NAYA — agar payment ho chuki hai, Razorpay se refund initiate karein
+    // Payment ho chuki hai to PayU se refund (COD advance wale order mein sirf advance)
+    const wasPaid = order.paymentStatus === "paid" || order.paymentStatus === "partial_paid";
     let refundInfo = null;
-    if ((order.paymentStatus === "paid" || order.paymentStatus === "partial_paid") && order.razorpayPaymentId) {
+    if (wasPaid && order.payuPaymentId) {
       try {
         const refundAmount = order.paymentStatus === "partial_paid"
-          ? Number(order.advanceAmount) // NAYA — COD advance wale case mein sirf advance refund
+          ? Number(order.advanceAmount)
           : Number(order.totalAmount);
 
-        const refund = await razorpay.payments.refund(order.razorpayPaymentId, {
-          amount: Math.round(refundAmount * 100),
-          speed: "normal",
-          notes: { orderNumber: order.orderNumber, reason: "Order cancelled by customer" },
+        const refund = await refundPayment({
+          mihpayid: order.payuPaymentId,
+          amount: refundAmount,
+          tokenId: `RF${order.id}${Date.now().toString().slice(-8)}`,
         });
-        refundInfo = { id: refund.id, status: refund.status };
+        refundInfo = { id: refund.requestId, status: "initiated", amount: refundAmount };
       } catch (refundError) {
-        console.error("Refund failed:", refundError?.error ?? refundError);
+        console.error("Refund failed:", refundError.message);
         return res.status(500).json({
           success: false,
           message: "Order could not be cancelled — refund initiation failed. Please contact support.",
@@ -282,12 +293,15 @@ export const cancelOrder = async (req, res) => {
     }
 
     await prisma.$transaction(async (tx) => {
-      for (const item of order.items) {
-        if (item.variantId) {
-          await tx.productVariant.update({
-            where: { id: item.variantId },
-            data: { stockQuantity: { increment: item.quantity } },
-          });
+      // Stock order confirm hone par kam hota hai (prepaid: payment ke baad, COD: order banate hi)
+      if (order.status === "confirmed" || wasPaid) {
+        for (const item of order.items) {
+          if (item.variantId) {
+            await tx.productVariant.update({
+              where: { id: item.variantId },
+              data: { stockQuantity: { increment: item.quantity } },
+            });
+          }
         }
       }
 
@@ -295,6 +309,7 @@ export const cancelOrder = async (req, res) => {
         where: { id: order.id },
         data: {
           status: "cancelled",
+          ...(refundInfo?.id && { payuRefundId: refundInfo.id }),
           ...(refundInfo && { paymentStatus: "refunded" }), // NAYA
         },
       });
@@ -326,11 +341,8 @@ export const getOrderWithTracking = async (req, res) => {
     let tracking = null;
     if (order.awbCode) {
       try {
-        const { velocityRequest } = await import("../services/velocityAuth.js");
-        const result = await velocityRequest("POST", "/custom/api/v1/order-tracking", {
-          awbs: [order.awbCode],
-        });
-        tracking = result.result[order.awbCode]?.tracking_data || null;
+        const { getTrackingForOrder } = await import("./shippingController.js");
+        tracking = await getTrackingForOrder(order);
       } catch (err) {
         console.error("Tracking fetch failed:", err.message);
       }

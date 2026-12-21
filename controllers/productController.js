@@ -338,8 +338,19 @@ export const getAllProductsAdmin = async (req, res) => {
     const limit = Math.min(50, Number(req.query.limit) || 20);
     const skip = (page - 1) * limit;
 
+    // Optional brand filter: ?brandId=12, or ?brandId=none for products without a brand
+    const where = {};
+    const brandParam = String(req.query.brandId ?? "").trim();
+    if (brandParam === "none") {
+      where.brandId = null;
+    } else if (brandParam) {
+      const brandId = parseInt(brandParam, 10);
+      if (!Number.isNaN(brandId)) where.brandId = brandId;
+    }
+
     const [products, total] = await Promise.all([
       prisma.product.findMany({
+        where,
         orderBy: { createdAt: "desc" },
         include: {
           category: true,
@@ -352,7 +363,7 @@ export const getAllProductsAdmin = async (req, res) => {
         skip,
         take: limit,
       }),
-      prisma.product.count(),
+      prisma.product.count({ where }),
     ]);
 
     res.json({
@@ -1058,7 +1069,9 @@ export const searchProducts = async (req, res) => {
         { category: { name: { contains: searchTerm, mode: "insensitive" } } },
         { brand: { name: { contains: searchTerm, mode: "insensitive" } } },
       ],
-      ...(brandId && { brandId: parseInt(brandId) }),
+      ...(brandId === "none"
+        ? { brandId: null }
+        : brandId && { brandId: parseInt(brandId) }),
       ...(categoryId && { categoryId: parseInt(categoryId) }),
     };
 
