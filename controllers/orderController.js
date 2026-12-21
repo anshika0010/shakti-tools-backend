@@ -1,6 +1,7 @@
 import prisma from "../prisma/client.js";
 import { refundPayment } from "../services/payu.js";
 import { calculateOrderCharges } from "../utils/orderPricing.js";
+import { syncRecentPendingPayuOrders } from "./paymentController.js";
 
 
 // Order ka status + shipmentStatus dekh kar user-friendly display stage decide karta hai
@@ -186,6 +187,9 @@ export const getMyOrders = async (req, res) => {
     const page = Math.max(1, Number(req.query.page) || 1); // NAYA
     const limit = Math.min(50, Number(req.query.limit) || 10); // NAYA
     const skip = (page - 1) * limit; // NAYA
+
+    // Paid hone ke baad bhi pending dikh rahe orders PayU se check (callback na aaya ho to)
+    await syncRecentPendingPayuOrders(req.user.id);
 
     const [orders, total] = await Promise.all([ // NAYA
       prisma.order.findMany({

@@ -245,6 +245,37 @@ async function settleWithPayu(order) {
 
 const ORDER_WITH_ITEMS = { items: true };
 
+// Customer ke haal ke pending PayU orders PayU se check karo. PayU ka callback kabhi
+// backend tak nahi pahunchta (customer ne app band kar diya, redirect mein POST kho gaya...),
+// tab bhi "My Orders" kholte hi paid order confirm ho jaata hai. Fail ho to orders page na ruke.
+const RECENT_PENDING_HOURS = 48;
+export async function syncRecentPendingPayuOrders(userId) {
+  try {
+    const pending = await prisma.order.findMany({
+      where: {
+        userId,
+        paymentStatus: "pending",
+        payuTxnId: { not: null },
+        status: { not: "cancelled" },
+        createdAt: { gte: new Date(Date.now() - RECENT_PENDING_HOURS * 60 * 60 * 1000) },
+      },
+      include: ORDER_WITH_ITEMS,
+      orderBy: { createdAt: "desc" },
+      take: 10,
+    });
+    if (!pending.length) return;
+
+    // Ek hi API call mein sabka status; settle sirf unka jinka PayU par kuch hua
+    const details = await payu.verifyPayments(pending.map((o) => o.payuTxnId));
+    for (const order of pending) {
+      const s = String(details[order.payuTxnId]?.status || "").toLowerCase();
+      if (s === "success" || s === "failure") await settleWithPayu(order);
+    }
+  } catch (error) {
+    console.error("syncRecentPendingPayuOrders:", error.message);
+  }
+}
+
 // PayU yahan POST karta hai (surl / furl) — form-urlencoded body
 // Hash check -> PayU verify API -> order confirm -> customer ko site ke result page par bhejo
 const payuCallback = async (req, res) => {
