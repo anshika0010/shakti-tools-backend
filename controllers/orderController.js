@@ -79,8 +79,16 @@ export const placeOrder = async (req, res) => {
     // (online payment wala flow: /api/payment/create-order)
     const discountAmount = Number(freshCart.discountAmount) || 0; // NAYA — fresh discount
     const couponCode = freshCart.couponCode || null; // NAYA — fresh coupon (agar invalid ho gaya to yahan null hi hoga)
-    const { deliveryCharge: shippingCost, totalAmount, remainingAmount } =
+    const { deliveryCharge: shippingCost, totalAmount, advanceAmount, remainingAmount } =
       calculateOrderCharges({ subtotal, couponDiscount: discountAmount, paymentMethod: "COD" });
+
+    // COD par advance online lena hai — wo sirf /api/payment/create-order (PayU) se ho sakta hai
+    if (advanceAmount > 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Cash on Delivery needs an advance payment. Please place the order from checkout.",
+      });
+    }
 
     const order = await prisma.$transaction(async (tx) => {
       const newOrder = await tx.order.create({

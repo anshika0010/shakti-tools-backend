@@ -114,7 +114,8 @@ export const createPaymentOrder = async (req, res) => {
           paymentMethod: isCOD ? "COD" : "PayU",
           paymentStatus: "pending",
           status: "pending",
-          payuTxnId: isCOD ? null : orderNumber,
+          // Online kuch lena ho (prepaid poora, COD par advance) to PayU txn
+          payuTxnId: advanceAmount > 0 ? orderNumber : null,
         },
       });
 
@@ -136,12 +137,13 @@ export const createPaymentOrder = async (req, res) => {
       return newOrder;
     });
 
-    // COD: koi online payment nahi — order abhi confirm (stock, coupon, cart)
-    if (isCOD) await confirmOrder(dbOrder.id);
+    // Online kuch nahi lena (COD bina advance) to order abhi confirm; warna PayU payment ke baad
+    const payOnline = advanceAmount > 0;
+    if (!payOnline) await confirmOrder(dbOrder.id);
 
     res.json({
       success: true,
-      payu: isCOD ? null : await payuFormFor(dbOrder, req.user, address),
+      payu: payOnline ? await payuFormFor(dbOrder, req.user, address) : null,
       addressId,
       orderNumber: dbOrder.orderNumber,
       isCOD,
@@ -159,22 +161,29 @@ export const createPaymentOrder = async (req, res) => {
 };
 
 // Step B — Order confirm: stock kam, coupon count, cart khaali.
-// Prepaid: PayU payment ke baad (paymentStatus "paid"). COD: order banate hi (payment delivery par, "pending").
+// Prepaid: PayU payment ke baad (paymentStatus "paid").
+// COD advance ke saath: advance PayU se aane ke baad ("partial_paid", baaki delivery par).
+// COD bina advance: order banate hi (payment delivery par, "pending").
 // Do baar call ho (PayU redirect + status check) to bhi sirf ek baar chalta hai.
 async function confirmOrder(orderId, { mihpayid } = {}) {
   const order = await prisma.order.findUnique({ where: { id: orderId }, include: { items: true } });
   if (!order) return false;
   const isCOD = order.paymentMethod === "COD";
+  const paidOnline = Number(order.advanceAmount) > 0;
 
   return prisma.$transaction(async (tx) => {
     // Sirf abhi tak confirm na hua order — dusri request ko count 0 milega
     const claimed = await tx.order.updateMany({
-      where: isCOD
-        ? { id: order.id, status: "pending" }
-        : { id: order.id, paymentStatus: { in: ["pending", "failed"] } },
-      data: isCOD
-        ? { status: "confirmed" }
-        : { paymentStatus: "paid", status: "confirmed", payuPaymentId: mihpayid || null },
+      where: paidOnline
+        ? { id: order.id, paymentStatus: { in: ["pending", "failed"] } }
+        : { id: order.id, status: "pending" },
+      data: paidOnline
+        ? {
+            paymentStatus: isCOD ? "partial_paid" : "paid",
+            status: "confirmed",
+            payuPaymentId: mihpayid || null,
+          }
+        : { status: "confirmed" },
     });
     if (claimed.count === 0) return false;
 
@@ -242,8 +251,10 @@ const payuCallback = async (req, res) => {
   const body = req.body || {};
   const txnid = String(body.txnid || "");
   const front = payu.frontendUrl();
+  // Retry wale txnid ("ORD123R45678") order number nahi hote: order mil jaaye to uska number bhejo
+  let orderNumber = txnid;
   const goTo = (status) =>
-    res.redirect(303, `${front}/payment/result?status=${status}&order=${encodeURIComponent(txnid)}`);
+    res.redirect(303, `${front}/payment/result?status=${status}&order=${encodeURIComponent(orderNumber)}`);
 
   try {
     if (!txnid || !payu.verifyResponseHash(body)) {
@@ -253,6 +264,7 @@ const payuCallback = async (req, res) => {
 
     const order = await prisma.order.findUnique({ where: { payuTxnId: txnid }, include: ORDER_WITH_ITEMS });
     if (!order) return goTo("failed");
+    orderNumber = order.orderNumber;
 
     const result = await settleWithPayu(order);
     if (result.status === "success") return goTo("success");
@@ -267,6 +279,32 @@ const payuCallback = async (req, res) => {
 
 export const payuSuccess = payuCallback;
 export const payuFailure = payuCallback;
+
+// Phone par UPI app se wapas aane par browser kabhi surl / furl ko GET se khol deta hai
+// (POST body ke bina) — pehle yahan "Cannot GET /api/payu/success" aata tha.
+// Body ka hash nahi hota, isliye yahan kuch confirm nahi karte: bas customer ko site par
+// bhejo. Result page backend se status leta hai (wahi PayU verify API se check karta hai).
+export const payuReturnGet = async (req, res) => {
+  const front = payu.frontendUrl();
+  const txnid = String(req.query?.txnid || "").trim();
+
+  try {
+    if (txnid) {
+      const order = await prisma.order.findUnique({
+        where: { payuTxnId: txnid },
+        select: { orderNumber: true },
+      });
+      if (order) {
+        return res.redirect(303, `${front}/payment/result?order=${encodeURIComponent(order.orderNumber)}`);
+      }
+    }
+  } catch (error) {
+    console.error("payuReturnGet:", error.message);
+  }
+
+  // Order pata nahi: result page browser mein save kiya hua aakhri order dekh lega
+  return res.redirect(303, `${front}/payment/result`);
+};
 
 // GET /api/payment/status/:orderNumber — result page ke liye (customer ka apna order)
 // Order abhi pending ho to PayU se dobara check karta hai
@@ -316,7 +354,9 @@ export const retryPayment = async (req, res) => {
       include: { address: true, items: true },
     });
     if (!order) return res.status(404).json({ success: false, message: "Order not found" });
-    if (order.paymentMethod === "COD" || !["pending", "failed"].includes(order.paymentStatus) || order.status === "cancelled") {
+    // COD bina advance mein online kuch dena hi nahi
+    const nothingOnline = order.paymentMethod === "COD" && !(Number(order.advanceAmount) > 0);
+    if (nothingOnline || !["pending", "failed"].includes(order.paymentStatus) || order.status === "cancelled") {
       return res.status(400).json({ success: false, message: "This order cannot be paid again" });
     }
 
@@ -444,7 +484,8 @@ export const buyNow = async (req, res) => {
           paymentMethod: isCOD ? "COD" : "PayU",
           paymentStatus: "pending",
           status: "pending",
-          payuTxnId: isCOD ? null : orderNumber,
+          // Online kuch lena ho (prepaid poora, COD par advance) to PayU txn
+          payuTxnId: advanceAmount > 0 ? orderNumber : null,
         },
       });
 
@@ -465,11 +506,12 @@ export const buyNow = async (req, res) => {
       return newOrder;
     });
 
-    if (isCOD) await confirmOrder(dbOrder.id);
+    const payOnline = advanceAmount > 0;
+    if (!payOnline) await confirmOrder(dbOrder.id);
 
     res.json({
       success: true,
-      payu: isCOD ? null : await payuFormFor(dbOrder, req.user, address),
+      payu: payOnline ? await payuFormFor(dbOrder, req.user, address) : null,
       orderNumber: dbOrder.orderNumber,
       addressId,
       isCOD,
