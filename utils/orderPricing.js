@@ -6,7 +6,7 @@
 // - COD: total ka 20% advance online (PayU), baaki delivery par
 export const FREE_DELIVERY_THRESHOLD = 3000;
 export const DELIVERY_CHARGE = 0; // TESTING — wapas 99 karna hai
-export const PREPAID_DISCOUNT_PERCENT = 99;
+export const PREPAID_DISCOUNT_PERCENT = 2;
 export const COD_ADVANCE_PERCENT = 20;
 
 const round2 = (n) => Math.round(Number(n || 0) * 100) / 100;
