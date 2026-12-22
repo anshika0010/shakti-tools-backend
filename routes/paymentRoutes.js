@@ -9,6 +9,7 @@ import {
   retryPayment,
   syncOrderStatus,
   syncAllPendingOrders,
+  getPaymentEvents,
 } from "../controllers/paymentController.js";
 
 import { protect, admin } from "../middleware/authMiddleware.js";
@@ -21,5 +22,6 @@ router.get("/status/:orderNumber", getPaymentStatus);
 router.post("/retry/:orderNumber", retryPayment);
 router.post("/sync/:orderId", admin, syncOrderStatus);
 router.post("/sync-all-pending", admin, syncAllPendingOrders);
+router.get("/admin/events", admin, getPaymentEvents);
 
 export default router;

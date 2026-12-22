@@ -182,6 +182,7 @@ async function confirmOrder(orderId, { mihpayid } = {}) {
             paymentStatus: isCOD ? "partial_paid" : "paid",
             status: "confirmed",
             payuPaymentId: mihpayid || null,
+            paymentUpdatedAt: new Date(),
           }
         : { status: "confirmed" },
     });
@@ -238,7 +239,7 @@ async function settleWithPayu(order) {
   }
 
   if (p.status === "failure" && order.paymentStatus === "pending") {
-    await prisma.order.update({ where: { id: order.id }, data: { paymentStatus: "failed" } });
+    await prisma.order.update({ where: { id: order.id }, data: { paymentStatus: "failed", paymentUpdatedAt: new Date() } });
   }
   return { status: p.status };
 }
@@ -623,6 +624,66 @@ export const syncAllPendingOrders = async (req, res) => {
     res.json({ success: true, message: "Sync complete", results });
   } catch (error) {
     console.error("syncAllPendingOrders:", error.message);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// GET /api/payment/admin/events?since=ISO (admin) — admin panel har ~10s poll karta hai.
+// PayU se jo orders "since" ke baad paid / partial_paid / failed hue, wo laut te hain.
+// Vercel serverless par SSE/WebSocket nahi chalta, isliye polling.
+export const getPaymentEvents = async (req, res) => {
+  try {
+    const now = new Date();
+    const sinceRaw = req.query.since ? new Date(String(req.query.since)) : null;
+    // Pehli call (since nahi) — sirf "now" do, purane events toast na hon
+    if (!sinceRaw || Number.isNaN(sinceRaw.getTime())) {
+      return res.json({ success: true, now: now.toISOString(), events: [] });
+    }
+    // Zyada purana since na maane (tab band rehne ke baad flood na aaye)
+    const floor = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    // 30s overlap: paymentUpdatedAt transaction commit se pehle set hota hai, beech ka event na chhoote.
+    // Admin panel orderId + status se duplicate hata deta hai.
+    const overlapped = new Date(sinceRaw.getTime() - 30 * 1000);
+    const since = overlapped < floor ? floor : overlapped;
+
+    const orders = await prisma.order.findMany({
+      where: {
+        paymentUpdatedAt: { gt: since, lte: now },
+        paymentStatus: { in: ["paid", "partial_paid", "failed"] },
+      },
+      select: {
+        id: true,
+        orderNumber: true,
+        paymentStatus: true,
+        paymentMethod: true,
+        advanceAmount: true,
+        totalAmount: true,
+        shippingFullName: true,
+        payuPaymentId: true,
+        paymentUpdatedAt: true,
+      },
+      orderBy: { paymentUpdatedAt: "asc" },
+      take: 50,
+    });
+
+    res.json({
+      success: true,
+      now: now.toISOString(),
+      events: orders.map((o) => ({
+        orderId: o.id,
+        orderNumber: o.orderNumber,
+        status: o.paymentStatus === "failed" ? "failed" : "success",
+        paymentStatus: o.paymentStatus,
+        paymentMethod: o.paymentMethod,
+        amount: Number(o.advanceAmount),
+        totalAmount: Number(o.totalAmount),
+        customer: o.shippingFullName,
+        payuPaymentId: o.payuPaymentId,
+        at: o.paymentUpdatedAt,
+      })),
+    });
+  } catch (error) {
+    console.error("getPaymentEvents:", error.message);
     res.status(500).json({ success: false, message: error.message });
   }
 };

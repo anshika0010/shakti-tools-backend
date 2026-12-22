@@ -250,6 +250,7 @@ model Order {
   payuTxnId         String? @unique // PayU txnid (= orderNumber)
   payuPaymentId     String? @unique // PayU mihpayid
   payuRefundId      String?
+  paymentUpdatedAt  DateTime? // PayU se paid / failed hone ka time (admin live alerts)
   status            String  @default("pending")
 
   // Shiprocket shipping
@@ -277,6 +278,7 @@ model Order {
   @@index([status])
   @@index([couponCode])
   @@index([awbCode])
+  @@index([paymentUpdatedAt])
 }
 
 model OrderItem {
