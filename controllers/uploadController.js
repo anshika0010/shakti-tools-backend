@@ -12,7 +12,7 @@ export const uploadImage = async (req, res) => {
     const base64 = `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`;
 
     const result = await cloudinary.uploader.upload(base64, {
-      folder: "cost2cost/reviews",
+      folder: "shaktitools/reviews",
     });
 
     res.json({
@@ -34,7 +34,7 @@ export const uploadMultipleImages = async (req, res) => {
 
     const uploadPromises = req.files.map((file) => {
       const base64 = `data:${file.mimetype};base64,${file.buffer.toString("base64")}`;
-      return cloudinary.uploader.upload(base64, { folder: "cost2cost/reviews" });
+      return cloudinary.uploader.upload(base64, { folder: "shaktitools/reviews" });
     });
 
     const results = await Promise.all(uploadPromises);

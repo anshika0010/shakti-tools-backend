@@ -4,7 +4,7 @@ import cloudinary from "../config/cloudinary.js";
 // Helper — file ko Cloudinary pe upload karke URL deta hai
 const uploadToCloudinary = async (file) => {
   const base64 = `data:${file.mimetype};base64,${file.buffer.toString("base64")}`;
-  const result = await cloudinary.uploader.upload(base64, { folder: "cost2cost/categories" });
+  const result = await cloudinary.uploader.upload(base64, { folder: "shaktitools/categories" });
   return result.secure_url;
 };
 

@@ -1,7 +1,7 @@
 {
-  "name": "cost2cost-backend",
+  "name": "shaktitools-backend",
   "version": "1.0.0",
-  "description": "Production-ready Node.js Express REST API for Cost2Cost E-commerce.",
+  "description": "Production-ready Node.js Express REST API for Shakti Tools and Hardware E-commerce.",
   "main": "server.js",
   "type": "module",
   "author": "Anshika Bhadoria",

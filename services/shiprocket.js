@@ -7,7 +7,7 @@ import axios from "axios";
 import redis from "../config/redis.js";
 
 const BASE_URL = "https://apiv2.shiprocket.in/v1/external";
-const TOKEN_KEY = `c2c:${process.env.NODE_ENV || "dev"}:shiprocket:token`;
+const TOKEN_KEY = `shaktitools:${process.env.NODE_ENV || "dev"}:shiprocket:token`;
 // Token 240 ghante (10 din) chalta hai — 9 din baad naya le lo
 const TOKEN_TTL_SECONDS = 9 * 24 * 60 * 60;
 

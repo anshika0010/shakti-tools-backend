@@ -7,7 +7,7 @@ const uploadReviewImages = async (files) => {
 
   const uploadPromises = files.map((file) => {
     const base64 = `data:${file.mimetype};base64,${file.buffer.toString("base64")}`;
-    return cloudinary.uploader.upload(base64, { folder: "cost2cost/reviews" });
+    return cloudinary.uploader.upload(base64, { folder: "shaktitools/reviews" });
   });
 
   const results = await Promise.all(uploadPromises);

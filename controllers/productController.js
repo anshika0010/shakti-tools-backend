@@ -119,7 +119,7 @@ const isRetryableUploadError = (err) =>
   ["ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND"].includes(err?.code) ||
   (err?.http_code >= 500 && err?.http_code < 600);
 
-const uploadToCloudinary = async (file, folder = "cost2cost/products", retries = 2) => {
+const uploadToCloudinary = async (file, folder = "shaktitools/products", retries = 2) => {
   for (let attempt = 0; ; attempt++) {
     try {
       const result = await streamUpload(file, folder);

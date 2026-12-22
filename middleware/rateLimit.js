@@ -2,7 +2,7 @@ import rateLimit from "express-rate-limit";
 import { RedisStore } from "rate-limit-redis";
 import redis from "../config/redis.js";
 
-const P = `c2c:${process.env.NODE_ENV || "dev"}:rl:`;
+const P = `shaktitools:${process.env.NODE_ENV || "dev"}:rl:`;
 
 const store = (prefix) =>
   new RedisStore({

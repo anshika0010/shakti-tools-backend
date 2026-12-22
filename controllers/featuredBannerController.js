@@ -3,7 +3,7 @@ import cloudinary from "../config/cloudinary.js";
 
 const uploadToCloudinary = async (file) => {
   const base64 = `data:${file.mimetype};base64,${file.buffer.toString("base64")}`;
-  const result = await cloudinary.uploader.upload(base64, { folder: "cost2cost/featured-banners" });
+  const result = await cloudinary.uploader.upload(base64, { folder: "shaktitools/featured-banners" });
   return result.secure_url;
 };
 

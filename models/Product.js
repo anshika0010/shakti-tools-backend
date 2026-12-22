@@ -12,7 +12,6 @@ const ProductSchema = new mongoose.Schema(
 
     flipkartLink: String,
     amazonLink: String,
-    cost2cost: String,
 
     category: String,
 

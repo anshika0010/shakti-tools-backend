@@ -6,7 +6,7 @@ import cloudinary from "../config/cloudinary.js";
 // Helper —  Cloudinary pe upload file to cloudinary
 const uploadImage = async (file) => {
   const base64 = `data:${file.mimetype};base64,${file.buffer.toString("base64")}`;
-  const result = await cloudinary.uploader.upload(base64, { folder: "cost2cost/banners" });
+  const result = await cloudinary.uploader.upload(base64, { folder: "shaktitools/banners" });
   return result.secure_url;
 };
 

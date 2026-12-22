@@ -13,7 +13,7 @@ const toSlug = (s) =>
 // Helper 
 const uploadToCloudinary = async (file) => {
   const base64 = `data:${file.mimetype};base64,${file.buffer.toString("base64")}`;
-  const result = await cloudinary.uploader.upload(base64, { folder: "cost2cost/brands" });
+  const result = await cloudinary.uploader.upload(base64, { folder: "shaktitools/brands" });
   return result.secure_url;
 };
 
