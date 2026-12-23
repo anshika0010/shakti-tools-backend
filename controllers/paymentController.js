@@ -345,6 +345,12 @@ export const payuReturnGet = async (req, res) => {
   return res.redirect(303, `${front}/payment/result`);
 };
 
+// Decimal / string / null -> number (null-safe)
+const toMoney = (value) => {
+  const n = Number(value ?? 0);
+  return Number.isFinite(n) ? n : 0;
+};
+
 // GET /api/payment/status/:orderNumber — result page ke liye (customer ka apna order)
 // Order abhi pending ho to PayU se dobara check karta hai
 export const getPaymentStatus = async (req, res) => {
@@ -378,6 +384,21 @@ export const getPaymentStatus = async (req, res) => {
         remainingAmount: order.remainingAmount,
         payuPaymentId: order.payuPaymentId,
         itemCount: order.items.length,
+        // Analytics (GA4 purchase) ke liye: sirf amounts aur products, koi personal data nahi.
+        // Prisma Decimal JSON mein string ban jaata hai, isliye Number.
+        subtotal: toMoney(order.subtotal),
+        shippingCost: toMoney(order.shippingCost),
+        discountAmount: toMoney(order.discountAmount),
+        prepaidDiscount: toMoney(order.prepaidDiscount),
+        couponCode: order.couponCode || null,
+        items: (order.items || []).map((item) => ({
+          productId: item.productId,
+          productName: item.productName,
+          variantId: item.variantId ?? null,
+          size: item.size ?? null,
+          quantity: Number(item.quantity) || 0,
+          priceAtPurchase: toMoney(item.priceAtPurchase),
+        })),
       },
     });
   } catch (error) {
